@@ -295,6 +295,10 @@ function buildInvestorsBase(investors: Investor[], investorTransactions: Investo
     });
 }
 function capitalAtTs(inv: InvestorBase, ts: number): number {
+    // V28-1 (owner, choice أ): from the day an investor is stopped, his capital weighs nothing in the split:
+    // no share of profit, expense or loss after it. What he is owed is paid back with ordinary withdrawals.
+    if (!inv.isManager && Number(inv.stoppedAt) > 0 && ts >= Number(inv.stoppedAt))
+        return 0;
     const movementsUntilTs = inv.capitalMovements
         .filter((tx) => toMs(tx.timestamp) <= ts);
     if (movementsUntilTs.length === 0) {

@@ -16,7 +16,7 @@ const TERM_SNOOZE_STORAGE_KEY = 'app_investor_term_snooze';
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export type InvestorTermState = 'upcoming' | 'due' | 'overdue';
-export type InvestorTermInvestor = Pick<Investor, 'id' | 'name' | 'entryDate' | 'capitalInvested' | 'availableProfit' | 'isActive' | 'isManager' | 'archived'> & {
+export type InvestorTermInvestor = Pick<Investor, 'id' | 'name' | 'entryDate' | 'capitalInvested' | 'availableProfit' | 'isActive' | 'isManager' | 'archived' | 'stoppedAt'> & {
     /** Whole-dinar profit the investor list shows; without it, the stored figure. */
     displayAvailableProfit?: number;
 };
@@ -89,7 +89,7 @@ const noticeDayOf = (termTs: number) => {
 
 /** Active investors who are neither the manager nor archived, with capital or profit to decide on. */
 export function hasInvestorTerms(investor: InvestorTermInvestor): boolean {
-    if (investor.isManager || investor.archived || !investor.isActive)
+    if (investor.isManager || investor.archived || !investor.isActive || Number(investor.stoppedAt) > 0)
         return false;
     return Number(investor.capitalInvested || 0) > 0.005 || Number(investor.availableProfit || 0) > 0.005;
 }

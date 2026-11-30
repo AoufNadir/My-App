@@ -19,6 +19,8 @@ import type { CapitalSnapshot } from '../../utils/capitalSnapshot';
 import type { DerivedInvestor, ManagerProfitBreakdown } from '../../hooks/useInvestorEconomics';
 import { OwnerProfitBreakdownCard } from '../financial/OwnerProfitSummary';
 import { InvestorTxRow } from './InvestorTxRow';
+import { InvestorExitCard, InvestorStopRow } from './InvestorExitSection';
+import type { ExitPlan, ExitStatus } from '../../utils/investorExit';
 type InvestorDetailsContentProps = {
     investor: DerivedInvestor;
     capitalSnapshot?: CapitalSnapshot;
@@ -34,6 +36,10 @@ type InvestorDetailsContentProps = {
     onOpenReport?: () => void;
     onDeleteTransaction: (tx: InvestorTransaction) => void;
     personalExpenses?: TreasuryTx[];
+    /** V28-1: stop the investor, and his repayment state once stopped. */
+    onStop?: (plan: ExitPlan | null) => Promise<boolean> | boolean;
+    onCloseExit?: () => void;
+    exit?: ExitStatus | null;
 };
 type TxMeta = { label: string; isPositive: boolean; icon: React.ReactNode; tone: CardTone };
 function getTxMeta(tx: InvestorTransaction, t: (key: string) => any, isManager: boolean, personalExpenses: TreasuryTx[] = []): TxMeta {
@@ -59,8 +65,8 @@ function diffDaysSince(entryDate: string): number {
     if (!Number.isFinite(start)) return 0;
     return Math.max(0, Math.floor((Date.now() - start) / (1000 * 60 * 60 * 24)));
 }
-export function InvestorDetailsContent({ investor, capitalSnapshot, managerProfitBreakdown, orderedTransactions, activeTab, setActiveTab, onAddCapital, onWithdrawCapital, onWithdrawProfit, onReinvestProfit, onOpenReport, onDeleteTransaction, personalExpenses = [] }: InvestorDetailsContentProps) {
-    const { t } = useLanguage();
+export function InvestorDetailsContent({ investor, capitalSnapshot, managerProfitBreakdown, orderedTransactions, activeTab, setActiveTab, onAddCapital, onWithdrawCapital, onWithdrawProfit, onReinvestProfit, onOpenReport, onDeleteTransaction, personalExpenses = [], onStop, onCloseExit, exit = null }: InvestorDetailsContentProps) {
+    const { t, lang } = useLanguage();
     const currentTotalProfit = investor.totalProfit || 0;
     const currentAvailable = Number(investor.availableProfit || 0);
     const displayedAvailable = Number(investor.displayAvailableProfit ?? currentAvailable);
@@ -141,6 +147,8 @@ export function InvestorDetailsContent({ investor, capitalSnapshot, managerProfi
     const tiles = isManager ? managerSecondary : investorTiles;
     const statusPill = isManager
         ? { label: t('investors.manager'), className: 'bg-financial-debt-bg text-financial-debt' }
+        : exit
+            ? { label: lang === 'ar' ? 'متوقف' : 'Arrêté', className: 'bg-financial-debt-bg text-financial-debt' }
         : investor.isActive
             ? { label: t('investors.active'), className: 'bg-financial-profit-bg text-financial-profit' }
             : { label: t('investors.inactive'), className: 'bg-surface-muted text-neutral-600' };
@@ -184,16 +192,19 @@ export function InvestorDetailsContent({ investor, capitalSnapshot, managerProfi
 
       {isManager && managerProfitBreakdown && <OwnerProfitBreakdownCard breakdown={managerProfitBreakdown}/>}
 
+      {exit && <InvestorExitCard status={exit} onPay={() => (currentAvailable > 0.5 ? onWithdrawProfit() : onWithdrawCapital())} onClose={() => onCloseExit?.()}/>}
+
       <SectionCard flush title={t('investors.actions')}>
-        <ListRow icon={<PlusIcon className="h-5 w-5"/>} tone="profit" title={t('investors.addCapital')} subtitle={t('investors.addCapitalHint')} onClick={onAddCapital}/>
+        {!exit && <ListRow icon={<PlusIcon className="h-5 w-5"/>} tone="profit" title={t('investors.addCapital')} subtitle={t('investors.addCapitalHint')} onClick={onAddCapital}/>}
         <ListRow icon={<MinusIcon className="h-5 w-5"/>} tone="neutral" title={t('investors.withdrawCapital')} subtitle={t('investors.withdrawCapitalHint')} onClick={onWithdrawCapital}/>
         {showInvestorOnlyActions && (<ListRow icon={<ArrowUpRightIcon className="h-5 w-5"/>} tone="primary" title={t('investors.withdrawProfit')} subtitle={availableFormatted
                 ? <><span dir="ltr" className="font-semibold text-financial-profit">{availableFormatted}</span> {t('investors.availableWord')}</>
                 : t('investors.profitTransferHint')} onClick={onWithdrawProfit}/>)}
-        {showInvestorOnlyActions && (canReinvest
+        {showInvestorOnlyActions && !exit && (canReinvest
             ? <ListRow icon={<RefreshCwIcon className="h-5 w-5"/>} tone="dzd" title={t('investors.reinvestProfits')} subtitle={t('investors.reinvestHint')} onClick={onReinvestProfit}/>
             : <ListRow icon={<RefreshCwIcon className="h-5 w-5"/>} tone="neutral" title={t('investors.reinvestProfits')} subtitle={t('investors.noProfitAvailable')} trailing={<span aria-hidden="true" className="text-xs font-bold text-neutral-400">—</span>} disabled/>)}
         {onOpenReport && <ListRow icon={<FileSpreadsheetIcon className="h-5 w-5"/>} tone="primary" title={t('investors.reportAction')} subtitle={t('investors.reportActionHint')} onClick={onOpenReport}/>}
+        {showInvestorOnlyActions && !exit && !investor.archived && onStop && <InvestorStopRow capital={investor.capitalInvested} profit={displayedAvailable} onStop={onStop}/>}
       </SectionCard>
 
       <Tabs variant="pills" tabs={[

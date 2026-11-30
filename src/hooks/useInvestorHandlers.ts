@@ -1510,7 +1510,41 @@ export function useInvestorHandlers(userDocRef: FirestoreDocumentReference, deri
             setIsSaving(false);
         }
     };
+    // V28-1: stop an investor (no share after now) with an optional instalment plan; close him once paid back.
+    const handleStopInvestor = async (investorId: string, plan: { installments: number; everyDays: number } | null) => {
+        if (!investorId) return false;
+        setIsSaving(true);
+        try {
+            await userDocRef.collection('investors').doc(investorId).update({ stoppedAt: Date.now(), exitPlan: plan });
+            setAlert('✅ Investisseur arrêté : plus de part des bénéfices à partir de maintenant.');
+            return true;
+        }
+        catch (e) {
+            setAlert(saveErrorAlert(e, '❌ Arrêt impossible.'));
+            return false;
+        }
+        finally {
+            setIsSaving(false);
+        }
+    };
+    const handleCloseStoppedInvestor = async (investorId: string) => {
+        setIsSaving(true);
+        try {
+            await userDocRef.collection('investors').doc(investorId).update({ isActive: false, archived: true, archivedAt: Date.now(), archivedReason: 'exit_paid' });
+            setAlert('✅ Compte de l’investisseur clôturé (historique conservé).');
+            return true;
+        }
+        catch (e) {
+            setAlert(saveErrorAlert(e, '❌ Clôture impossible.'));
+            return false;
+        }
+        finally {
+            setIsSaving(false);
+        }
+    };
     return {
+        handleStopInvestor,
+        handleCloseStoppedInvestor,
         isSaving,
         isInvestorModalOpen,
         setIsInvestorModalOpen,

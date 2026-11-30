@@ -40,6 +40,7 @@ import { hasNoServiceActivity, type OwnerProfitSplit } from '../utils/servicePro
 import { useLanguage } from '../contexts/LanguageContext';
 import { GoalCoachLines } from '../components/dashboard/GoalCoachLines';
 import { GuardAlertCard } from '../components/dashboard/GuardAlertCard';
+import type { ExitStatus } from '../utils/investorExit';
 import { readGuardOk, storeGuardOk, type GuardFinding } from '../services/guardChecks';
 import { goalAlertRows, type GoalAlerts } from '../components/dashboard/goalAlertRows';
 import type { GoalCoach } from '../services/goalCoach';
@@ -175,6 +176,8 @@ type DashboardPageProps = {
     investorTerms?: ReadonlyArray<InvestorTerm>;
     onInvestorTermReinvest?: (investorId: string) => void;
     onInvestorTermWithdraw?: (investorId: string) => void;
+    /** V28-1: stopped investors with an instalment due. */
+    investorExits?: ExitStatus[];
     onInvestorTermSnooze?: (term: InvestorTerm) => void;
     /** Reminder to count the cash (V5-4): only when the last inventory is old or missing. */
     inventoryReminder?: InventoryReminder | null;
@@ -435,6 +438,7 @@ function DashboardContent({
     investorTerms = [],
     onInvestorTermReinvest,
     onInvestorTermWithdraw,
+    investorExits = [],
     onInvestorTermSnooze,
     inventoryReminder = null,
     onInventoryReminderSnooze,
@@ -611,6 +615,10 @@ function DashboardContent({
             entry: { id: `guard-${finding.id}`, signature: 'on', urgent: finding.kind === 'negative_wallet' || finding.kind === 'duplicate_expense' || finding.kind === 'twin_operation' },
             card: <GuardAlertCard finding={finding} lang={lang} onOpen={open} onOk={() => markGuardOk(finding.id)}/>,
         });
+    }
+    for (const ex of investorExits) {
+        const ar = lang === 'ar';
+        addRow({ id: `investor-exit-${ex.investorId}`, tone: 'debt', icon: <AlertTriangleIcon className="h-4 w-4"/>, title: ar ? <>دفعة {ex.name} متأخرة</> : <>Tranche de {ex.name} en retard</>, detail: ar ? <>متأخر بـ <bdi dir="ltr">{Math.round(ex.behind).toLocaleString('fr-FR')}</bdi> DZD · الباقي <bdi dir="ltr">{Math.round(ex.remaining).toLocaleString('fr-FR')}</bdi> DZD</> : <>Retard <bdi dir="ltr">{Math.round(ex.behind).toLocaleString('fr-FR')}</bdi> DZD · reste <bdi dir="ltr">{Math.round(ex.remaining).toLocaleString('fr-FR')}</bdi> DZD</>, onOpen: onInvestorTermWithdraw ? () => onInvestorTermWithdraw(ex.investorId) : undefined }, `${ex.dueCount}`, true);
     }
     if (onInvestorTermReinvest && onInvestorTermWithdraw) {
         for (const term of investorTerms) {

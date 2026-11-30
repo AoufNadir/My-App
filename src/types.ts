@@ -150,6 +150,10 @@ export interface Investor {
     archived?: boolean;
     archivedAt?: number;
     archivedReason?: string;
+    /** V28-1: the moment the investor was stopped (he takes his money back in instalments); no share after it. */
+    stoppedAt?: number | null;
+    /** V28-1: optional instalment plan of the stop. */
+    exitPlan?: { installments: number; everyDays: number } | null;
 }
 export interface InvestorTransaction {
     id: string;
