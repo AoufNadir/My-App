@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from '../ui/Button';
+import { SearchableSelect } from '../ui/SearchableSelect';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { cleanExitPlan, type ExitPlan, type ExitStatus } from '../../utils/investorExit';
 
@@ -103,12 +104,12 @@ export function InvestorExitCard({ status, onPay, onClose }: { status: ExitStatu
 // client, and the net; « déduire » records the offset (no cash moves) only when the owner presses it.
 const L = {
     ar: {
-        link: 'اربطه بحسابه كعميل', linkHint: 'إن كان له حساب عميل عندك، يظهر الصافي بين الحسابين', choose: 'اختر العميل', save: 'اربط', unlink: 'ألغِ الربط',
+        link: 'اربطه بحسابه كعميل', linkHint: 'إن كان له حساب عميل عندك، يظهر الصافي بين الحسابين', choose: 'اختر العميل', search: 'ابحث عن العميل…', noResult: 'لا نتيجة', save: 'اربط', unlink: 'ألغِ الربط',
         title: (name: string) => `حسابه كعميل: ${name}`, owedInv: 'له كمستثمر', owesCli: 'عليه كعميل', hasCli: 'له كعميل', net: 'الصافي له', netOwes: 'الصافي عليه',
         offset: (v: React.ReactNode) => <>اخصم دَينه من ماله ({v})</>, offsetNote: 'تسجيل في الحسابين معاً، بلا أي حركة في الصندوق أو BaridiMob.', amount: 'المبلغ', confirm: 'أكّد الخصم', cancel: 'إلغاء', nothing: 'لا دَين عليه كعميل',
     },
     fr: {
-        link: 'Lier à son compte client', linkHint: 'S’il a aussi un compte client, le net des deux comptes s’affiche', choose: 'Choisir le client', save: 'Lier', unlink: 'Délier',
+        link: 'Lier à son compte client', linkHint: 'S’il a aussi un compte client, le net des deux comptes s’affiche', choose: 'Choisir le client', search: 'Rechercher un client…', noResult: 'Aucun résultat', save: 'Lier', unlink: 'Délier',
         title: (name: string) => `Son compte client : ${name}`, owedInv: 'Lui revient (investisseur)', owesCli: 'Il doit (client)', hasCli: 'Lui revient (client)', net: 'Net en sa faveur', netOwes: 'Net qu’il doit',
         offset: (v: React.ReactNode) => <>Déduire sa dette de son argent ({v})</>, offsetNote: 'Écrit dans les deux comptes, sans mouvement de caisse ni BaridiMob.', amount: 'Montant', confirm: 'Confirmer la déduction', cancel: 'Annuler', nothing: 'Aucune dette client',
     },
@@ -134,10 +135,7 @@ export function InvestorClientLink({ owed, client, clients, onLink, onOffset }: 
               <span className="block text-sm font-semibold text-primary">🔗 {w.link}</span>
               <span className="block text-xs text-neutral-500">{w.linkHint}</span>
             </button>) : (<div className="space-y-2">
-              <select value={chosen} onChange={(e) => setChosen(e.target.value)} className="h-11 w-full rounded-button border border-border bg-surface px-3 text-sm">
-                <option value="">{w.choose}</option>
-                {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
+              <SearchableSelect value={chosen} onChange={setChosen} options={clients.map((c) => ({ value: c.id, label: c.name }))} fieldClassName="h-11 w-full rounded-button border border-border bg-surface px-3 text-sm" searchPlaceholder={w.search} emptyOptionLabel={w.choose} noResultsLabel={w.noResult}/>
               <div className="grid grid-cols-2 gap-2">
                 <Button type="button" variant="ghost" onClick={() => setPicking(false)}>{w.cancel}</Button>
                 <Button type="button" disabled={!chosen || busy} onClick={async () => { setBusy(true); await onLink(chosen); setBusy(false); setPicking(false); }}>{w.save}</Button>
