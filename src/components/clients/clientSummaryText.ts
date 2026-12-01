@@ -44,6 +44,7 @@ type Words = {
     adjustmentOut: string;
     opening: string;
     writeOff: string;
+    investorMoney: string;
 };
 
 const AR: Words = {
@@ -72,6 +73,7 @@ const AR: Words = {
     adjustmentOut: 'تعديل: خصم من رصيدك',
     opening: 'الرصيد الافتتاحي',
     writeOff: 'تخفيض من دينك',
+    investorMoney: 'مالك كمستثمر حُوّل إلى رصيدك',
 };
 
 const FR: Words = {
@@ -98,6 +100,7 @@ const FR: Words = {
     adjustmentOut: 'Ajustement : déduit de votre solde',
     opening: 'Solde d’ouverture',
     writeOff: 'Remise sur votre dette',
+    investorMoney: 'Votre argent d’investisseur versé sur votre solde',
 };
 
 const WORDS: Record<ReportSheetLang, Words> = { ar: AR, fr: FR };
@@ -173,6 +176,8 @@ export function summaryRowText(entry: ReportEntry, context: SummaryRowContext, l
             return { title: entry.balanceCents >= 0 ? w.transferIn : w.transferOut, details: [] };
         case 'opening':
             return { title: w.opening, details: [] };
+        case 'investorMoney':
+            return { title: w.investorMoney, details: [] };
         case 'writeOff':
             return { title: w.writeOff, details: [] };
         default:

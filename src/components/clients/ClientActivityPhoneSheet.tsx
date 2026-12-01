@@ -18,7 +18,7 @@ export type ClientActivityPhoneSheetProps = {
 };
 
 // Lines after purchases and payments, in this order; the opening balance entered during the period comes first.
-const OTHER_BALANCE_LINES: BalanceLineKey[] = ['saleToUs', 'withdrawal', 'transfer', 'writeOff', 'adjustment'];
+const OTHER_BALANCE_LINES: BalanceLineKey[] = ['saleToUs', 'withdrawal', 'transfer', 'writeOff', 'investorMoney', 'adjustment'];
 const pad = (value: number) => String(value).padStart(2, '0');
 
 /**

@@ -1538,39 +1538,35 @@ export function useInvestorHandlers(userDocRef: FirestoreDocumentReference, deri
             return false;
         }
     };
-    // V28-2: offset his client debt with what he is owed: withdrawals from profit then capital, and a client payment of
-    // the same amount, in one batch, with no cash movement (the money neither left nor came in).
-    const handleOffsetInvestorDebt = async (investorId: string, clientId: string, amount: number) => {
-        const investor = derivedInvestors.find((inv: Investor) => inv.id === investorId) as Investor | undefined;
-        const value = roundM(amount);
-        if (!investor || !(value > 0)) return false;
+    // V28-3 (owner): move all he is owed as an investor (available profit, then capital) onto his client balance, in
+    // one batch, with no cash movement; the investor is closed and archived. From then on only his client account moves.
+    const handleTransferInvestorToClient = async (investorId: string, clientId: string) => {
+        const investor = derivedInvestors.find((inv: Investor) => inv.id === investorId) as (Investor & { displayAvailableProfit?: number }) | undefined;
+        if (!investor || investor.isManager || !clientId) return false;
         const profit = Math.max(0, roundM(Number(investor.availableProfit) || 0));
         const capital = Math.max(0, roundM(Number(investor.capitalInvested) || 0));
-        if (value > profit + capital + 0.005) {
-            setAlert('⚠️ Montant supérieur à ce qui lui revient.');
-            return false;
-        }
+        const total = roundM(profit + capital);
         setIsSaving(true);
         try {
             const { date, time, timestamp } = now();
             const batch = db.batch();
             const clientRef = userDocRef.collection('dzd_client_txs').doc();
             const offsetId = clientRef.id;
-            const fromProfit = roundM(Math.min(value, profit));
-            const fromCapital = roundM(value - fromProfit);
-            const notes = 'Compensation : dette client déduite de son argent investisseur';
-            const rows: [InvestorTransaction['type'], number][] = [['withdraw_profit', fromProfit], ['withdraw_capital', fromCapital]];
+            const notes = `Argent investisseur versé sur le solde client (capital ${capital} + bénéfices ${profit})`;
+            const rows: [InvestorTransaction['type'], number][] = [['withdraw_profit', profit], ['withdraw_capital', capital]];
             for (const [type, part] of rows) {
                 if (part < 0.005) continue;
                 batch.set(userDocRef.collection('investor_transactions').doc(), { investorId, type, origin: 'client_offset', amount: part, offsetId, notes, date, time, timestamp });
             }
-            batch.set(clientRef, { clientId, timestamp, date, time, montant: value, type: 'Règlement Reçu', notes, paymentMethod: 'Compensation', offsetId, linkedInvestorId: investorId });
+            if (total >= 0.005)
+                batch.set(clientRef, { clientId, timestamp, date, time, montant: total, type: 'Avoir investisseur', notes, offsetId, linkedInvestorId: investorId, investorCapital: capital, investorProfit: profit });
+            batch.update(userDocRef.collection('investors').doc(investorId), { isActive: false, archived: true, archivedAt: timestamp, archivedReason: 'moved_to_client', linkedClientId: clientId });
             await commitLegacyWithReadModelDeltas({ userDocRef, batch, deltas: [] });
-            setAlert('✅ Compensation enregistrée.');
+            setAlert('✅ Argent de l’investisseur versé sur son compte client.');
             return true;
         }
         catch (e) {
-            setAlert(saveErrorAlert(e, '❌ Compensation impossible.'));
+            setAlert(saveErrorAlert(e, '❌ Transfert impossible.'));
             return false;
         }
         finally {
@@ -1596,7 +1592,7 @@ export function useInvestorHandlers(userDocRef: FirestoreDocumentReference, deri
         handleStopInvestor,
         handleCloseStoppedInvestor,
         handleLinkInvestorClient,
-        handleOffsetInvestorDebt,
+        handleTransferInvestorToClient,
         isSaving,
         isInvestorModalOpen,
         setIsInvestorModalOpen,

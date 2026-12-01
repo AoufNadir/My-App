@@ -19,6 +19,7 @@ const RULES: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
     [new RegExp(`^Achat ${CUR}$`), (m) => `شراء ${m[1]}`],
     // V28-2: an offset of the client's debt with his money as an investor.
     [/^Compensation : dette client déduite de son argent investisseur$/, () => 'خُصم دَينك من مالك عندنا كمستثمر'],
+    [/^Argent investisseur versé sur le solde client \(capital ([\d.]+) \+ bénéfices ([\d.]+)\)$/, (m) => `مالك كمستثمر حُوّل إلى رصيدك (رأس مال ${isolate(price(m[1]))} + أرباح ${isolate(price(m[2]))})`],
 ];
 
 /** The note as the report shows it in this language. */

@@ -37,9 +37,9 @@ interface InvestorDetailsPageProps {
     clients?: { id: string; fullName?: string; nom?: string; prenom?: string; archived?: boolean }[];
     clientRows?: { clientId: string; montant?: number; affectsBalance?: boolean }[];
     onLinkClient?: (clientId: string | null) => Promise<boolean> | boolean;
-    onOffset?: (clientId: string, amount: number) => Promise<boolean> | boolean;
+    onTransfer?: (clientId: string) => Promise<boolean> | boolean;
 }
-export const InvestorDetailsPage: React.FC<InvestorDetailsPageProps> = ({ investor, transactions, onBack, onAddCapital, onWithdrawCapital, onWithdrawProfit, onReinvestProfit, onDeleteTransaction, prepareReport, capitalSnapshot, managerProfitBreakdown, personalExpenses, term, onStop, onCloseExit, clients = [], clientRows = [], onLinkClient, onOffset }) => {
+export const InvestorDetailsPage: React.FC<InvestorDetailsPageProps> = ({ investor, transactions, onBack, onAddCapital, onWithdrawCapital, onWithdrawProfit, onReinvestProfit, onDeleteTransaction, prepareReport, capitalSnapshot, managerProfitBreakdown, personalExpenses, term, onStop, onCloseExit, clients = [], clientRows = [], onLinkClient, onTransfer }) => {
     const { t } = useLanguage();
     const [activeTab, setActiveTab] = useState<'overview' | 'history'>('overview');
     const orderedTransactions = useMemo(() => [...transactions].sort((a, b) => b.timestamp - a.timestamp), [transactions]);
@@ -64,7 +64,7 @@ export const InvestorDetailsPage: React.FC<InvestorDetailsPageProps> = ({ invest
 
       {!exit && term && term.investorId === investor.id && (<InvestorTermAlert term={term} showName={false} onReinvest={onReinvestProfit} onWithdraw={onWithdrawProfit}/>)}
 
-      <InvestorDetailsContent investor={investor} capitalSnapshot={capitalSnapshot} managerProfitBreakdown={managerProfitBreakdown} orderedTransactions={orderedTransactions} activeTab={activeTab} setActiveTab={setActiveTab} onAddCapital={onAddCapital} onWithdrawCapital={onWithdrawCapital} onWithdrawProfit={onWithdrawProfit} onReinvestProfit={onReinvestProfit} onOpenReport={report.open} onDeleteTransaction={onDeleteTransaction} personalExpenses={personalExpenses} onStop={onStop} onCloseExit={onCloseExit} exit={exit} afterExit={!investor.isManager && !investor.archived && onLinkClient && onOffset ? (<InvestorClientLink owed={owed} client={linked} clients={clientChoices} onLink={onLinkClient} onOffset={(amount) => (linked ? onOffset(linked.id, amount) : false)}/>) : null}/>
+      <InvestorDetailsContent investor={investor} capitalSnapshot={capitalSnapshot} managerProfitBreakdown={managerProfitBreakdown} orderedTransactions={orderedTransactions} activeTab={activeTab} setActiveTab={setActiveTab} onAddCapital={onAddCapital} onWithdrawCapital={onWithdrawCapital} onWithdrawProfit={onWithdrawProfit} onReinvestProfit={onReinvestProfit} onOpenReport={report.open} onDeleteTransaction={onDeleteTransaction} personalExpenses={personalExpenses} onStop={onStop} onCloseExit={onCloseExit} exit={exit} afterExit={!investor.isManager && !investor.archived && onLinkClient && onTransfer ? (<InvestorClientLink owed={owed} capital={Math.max(0, Number(investor.capitalInvested) || 0)} client={linked} clients={clientChoices} onLink={onLinkClient} onTransfer={() => (linked ? onTransfer(linked.id) : false)}/>) : null}/>
 
       {report.dialog}
     </div>);

@@ -57,6 +57,8 @@ const ALERT_TEMPLATES: ReadonlyArray<readonly [string, string]> = [
     ['Montant supérieur à ce qui lui revient.', 'alerts.offsetTooMuch'],
     ['Compensation enregistrée.', 'alerts.offsetSaved'],
     ['Compensation impossible.', 'alerts.offsetFailed'],
+    ['Argent de l’investisseur versé sur son compte client.', 'alerts.investorMoved'],
+    ['Transfert impossible.', 'alerts.investorMoveFailed'],
     ['Compensation : supprimez-la depuis la page de l’investisseur.', 'alerts.offsetEditRefused'],
     ['Génération de l’image impossible. Veuillez réessayer.', 'alerts.imageFailed'],
     ['Image téléchargée.', 'alerts.imageDownloaded'],

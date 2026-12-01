@@ -61,7 +61,8 @@ export type ReportEntryKind =
     | 'transfer' // balance moved between the client and another account (never named)
     | 'adjustment' // balance correction
     | 'opening' // opening balance
-    | 'writeOff'; // part of the debt forgiven
+    | 'writeOff' // part of the debt forgiven
+    | 'investorMoney'; // V28-3: his money as an investor moved onto his client balance
 
 export type ReportEntry = {
     id: string;
@@ -117,7 +118,7 @@ export type PeriodTotals = {
     purchaseCount: number;
 };
 
-export type BalanceLineKey = 'purchases' | 'payments' | 'saleToUs' | 'withdrawal' | 'transfer' | 'opening' | 'writeOff' | 'adjustment';
+export type BalanceLineKey = 'purchases' | 'payments' | 'saleToUs' | 'withdrawal' | 'transfer' | 'opening' | 'writeOff' | 'investorMoney' | 'adjustment';
 
 export type BalanceCalculation = {
     /** Balances in cents, positive = in the client's favour (as on the client page) */
@@ -493,6 +494,8 @@ export function classifyClientRow(row: ClientTransactionDzd, linked?: Tx): Repor
             return { ...base, kind: 'transfer', dzdCents: Math.abs(montantCents) };
         case 'Solde Initial':
             return { ...base, kind: 'opening', dzdCents: Math.abs(montantCents) };
+        case 'Avoir investisseur':
+            return { ...base, kind: 'investorMoney', dzdCents: Math.abs(montantCents) };
         case 'Remise solde':
             return { ...base, kind: 'writeOff', dzdCents: Math.abs(montantCents) };
         default:
@@ -572,6 +575,7 @@ const OTHER_LINE: Partial<Record<ReportEntryKind, BalanceLineKey>> = {
     adjustment: 'adjustment',
     opening: 'opening',
     writeOff: 'writeOff',
+    investorMoney: 'investorMoney',
 };
 const METHOD_ORDER: ReportPaymentMethod[] = ['cash', 'baridi', 'usdt', 'eur', 'other'];
 
@@ -581,7 +585,7 @@ const METHOD_ORDER: ReportPaymentMethod[] = ['cash', 'baridi', 'usdt', 'eur', 'o
  * any other kind is left out.
  */
 export function balanceCalculation(entries: ReadonlyArray<ReportEntry>, period: Pick<ReportPeriod, 'from' | 'to'>): BalanceCalculation {
-    const lines: Record<BalanceLineKey, number> = { purchases: 0, payments: 0, saleToUs: 0, withdrawal: 0, transfer: 0, opening: 0, writeOff: 0, adjustment: 0 };
+    const lines: Record<BalanceLineKey, number> = { purchases: 0, payments: 0, saleToUs: 0, withdrawal: 0, transfer: 0, opening: 0, writeOff: 0, investorMoney: 0, adjustment: 0 };
     const byMethod = new Map<ReportPaymentMethod, number>();
     const addPayment = (method: ReportPaymentMethod, cents: number) => {
         lines.payments += cents;

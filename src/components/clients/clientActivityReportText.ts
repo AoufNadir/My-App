@@ -113,6 +113,7 @@ const AR: ReportWords = {
         transfer: 'تحويلات',
         opening: 'الرصيد الافتتاحي',
         writeOff: 'تخفيض من دينك',
+        investorMoney: 'مالك كمستثمر',
         adjustment: 'تعديلات على الرصيد',
     },
     remainingOwed: 'الباقي عليك',
@@ -144,6 +145,7 @@ const AR: ReportWords = {
             case 'withdrawal': return 'سحب من رصيدك';
             case 'transfer': return entry.balanceCents >= 0 ? 'دفعتَ عنّا لعميل آخر' : 'استلمتَ مالنا من عميل آخر';
             case 'opening': return 'الرصيد الافتتاحي';
+            case 'investorMoney': return 'مالك كمستثمر حُوّل إلى رصيدك';
             case 'writeOff': return 'تخفيض من دينك';
             default: return entry.balanceCents >= 0 ? 'إضافة إلى رصيدك' : 'خصم من رصيدك';
         }
@@ -194,6 +196,7 @@ const FR: ReportWords = {
         transfer: 'Transferts',
         opening: 'Solde d’ouverture',
         writeOff: 'Remise sur votre dette',
+        investorMoney: 'Votre argent d’investisseur',
         adjustment: 'Ajustements du solde',
     },
     remainingOwed: 'Reste à payer',
@@ -225,6 +228,7 @@ const FR: ReportWords = {
             case 'withdrawal': return 'Retrait sur votre solde';
             case 'transfer': return entry.balanceCents >= 0 ? 'Vous avez payé pour nous un autre client' : 'Vous avez reçu notre argent d’un autre client';
             case 'opening': return 'Solde d’ouverture';
+            case 'investorMoney': return 'Votre argent d’investisseur versé sur votre solde';
             case 'writeOff': return 'Remise sur votre dette';
             default: return entry.balanceCents >= 0 ? 'Ajout à votre solde' : 'Déduction de votre solde';
         }

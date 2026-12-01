@@ -119,6 +119,7 @@ const AR_OPERATION: OperationWords = {
             case 'withdrawal': return 'سحبتَ من رصيدك';
             case 'transfer': return entry.balanceCents >= 0 ? 'دفعتَ عنّا لعميل آخر' : 'استلمتَ مالنا من عميل آخر';
             case 'opening': return entry.balanceCents < 0 ? 'سُجّل في حسابك دَين سابق' : 'سُجّل في حسابك رصيد سابق';
+            case 'investorMoney': return 'مالك كمستثمر حُوّل إلى رصيدك';
             case 'writeOff': return small ? 'أسقطنا عنك مبلغاً صغيراً' : 'أسقطنا عنك جزءاً من دينك';
             default: return entry.balanceCents >= 0 ? 'أضفنا إلى رصيدك' : 'خصمنا من رصيدك';
         }
@@ -213,6 +214,7 @@ const FR_OPERATION: OperationWords = {
             case 'withdrawal': return 'Vous avez retiré de votre solde';
             case 'transfer': return entry.balanceCents >= 0 ? 'Vous avez payé pour nous un autre client' : 'Vous avez reçu notre argent d’un autre client';
             case 'opening': return entry.balanceCents < 0 ? 'Une dette antérieure a été inscrite sur votre compte' : 'Un solde antérieur a été inscrit sur votre compte';
+            case 'investorMoney': return 'Votre argent d’investisseur versé sur votre solde';
             case 'writeOff': return small ? 'Nous vous avons fait remise d’un petit montant' : 'Nous vous avons fait remise d’une partie de votre dette';
             default: return entry.balanceCents >= 0 ? 'Nous avons ajouté à votre solde' : 'Nous avons déduit de votre solde';
         }
