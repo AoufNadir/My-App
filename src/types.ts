@@ -154,6 +154,8 @@ export interface Investor {
     stoppedAt?: number | null;
     /** V28-1: optional instalment plan of the stop. */
     exitPlan?: { installments: number; everyDays: number } | null;
+    /** V28-2: the same person's client account (to show the net and offset his debt). */
+    linkedClientId?: string | null;
 }
 export interface InvestorTransaction {
     id: string;
@@ -163,7 +165,9 @@ export interface InvestorTransaction {
     paymentSource?: 'Caisse' | 'BaridiMob' | 'USDT' | 'EUR';
     linkedTreasuryTxId?: string;
     /** Accounting source for profit movements. Legacy rows are inferred from the linked treasury row/notes. */
-    origin?: 'initial_capital' | 'personal_expense' | 'profit_withdrawal' | 'profit_distribution' | 'reinvestment' | 'capital_movement';
+    origin?: 'initial_capital' | 'personal_expense' | 'profit_withdrawal' | 'profit_distribution' | 'reinvestment' | 'capital_movement' | 'client_offset';
+    /** V28-2: rows of one offset (investor withdrawal ↔ client payment) share this id. */
+    offsetId?: string;
     date: string;
     time: string;
     timestamp: number;

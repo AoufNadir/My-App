@@ -178,6 +178,8 @@ export function DigitalServiceSaleModal({
                         label={t('digitalServices.purchaseAmount')}
                         value={purchaseAmount}
                         onChange={setPurchaseAmount}
+                        onMax={buyWay === 'credit' ? undefined : () => setPurchaseAmount(String(Math.max(0, Math.round(purchaseAvailable * 100) / 100)))}
+                        maxDisabled={!(purchaseAvailable > 0)}
                         currency={purchaseCurrency}
                         placeholder="0"
                         hint={buyWay === 'credit' ? undefined : (

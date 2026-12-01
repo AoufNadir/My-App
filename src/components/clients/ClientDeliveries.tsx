@@ -1,3 +1,4 @@
+import { MaxButton } from '../ui/MaxButton';
 import { TRADE_CURRENCY_CODES } from '../../currency/tradeCurrencies';
 import { useCurrencyShown, withoutHiddenCurrencies } from '../../contexts/CurrencyVisibilityContext';
 import { useMemo, useState, type ReactNode } from 'react';
@@ -268,7 +269,8 @@ export function ClientDeliveries({ clientId, clientName, phone, docs, saleIds, o
           {state.remaining > 0 && oldOpen ? null : state.remaining > 0
                 ? (<div className="space-y-2">
                     <div className="relative">
-                      <input inputMode="decimal" value={draft[state.currency] ?? ''} onChange={(event) => setDraft({ ...draft, [state.currency]: event.target.value })} placeholder={w.qty} aria-label={w.qty} dir="ltr" className={`${field} pr-16 text-base font-semibold`}/>
+                      <input inputMode="decimal" value={draft[state.currency] ?? ''} onChange={(event) => setDraft({ ...draft, [state.currency]: event.target.value })} placeholder={w.qty} aria-label={w.qty} dir="ltr" className={`${field} pr-16 pl-16 text-base font-semibold`}/>
+                      <MaxButton value={state.remaining} onPick={(text) => setDraft({ ...draft, [state.currency]: text })}/>
                       <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-4 text-sm font-semibold text-neutral-500">{state.currency}</span>
                     </div>
                     {error[state.currency] && <p role="alert" className="text-xs font-semibold text-financial-loss">{error[state.currency]}</p>}

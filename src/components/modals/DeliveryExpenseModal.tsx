@@ -100,6 +100,8 @@ export function DeliveryExpenseModal({
                     label={t('delivery.amount')}
                     value={amount}
                     onChange={setAmount}
+                    onMax={() => setAmount(String(Math.max(0, Math.round(availableBalance * 100) / 100)))}
+                    maxDisabled={!method || !(availableBalance > 0)}
                     currency={currency}
                     hint={(
                         <span className="inline-flex flex-wrap items-center gap-1">

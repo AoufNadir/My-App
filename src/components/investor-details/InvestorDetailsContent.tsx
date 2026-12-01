@@ -40,6 +40,8 @@ type InvestorDetailsContentProps = {
     onStop?: (plan: ExitPlan | null) => Promise<boolean> | boolean;
     onCloseExit?: () => void;
     exit?: ExitStatus | null;
+    /** V28-2: the client-account card, shown right under the stop card. */
+    afterExit?: React.ReactNode;
 };
 type TxMeta = { label: string; isPositive: boolean; icon: React.ReactNode; tone: CardTone };
 function getTxMeta(tx: InvestorTransaction, t: (key: string) => any, isManager: boolean, personalExpenses: TreasuryTx[] = []): TxMeta {
@@ -65,7 +67,7 @@ function diffDaysSince(entryDate: string): number {
     if (!Number.isFinite(start)) return 0;
     return Math.max(0, Math.floor((Date.now() - start) / (1000 * 60 * 60 * 24)));
 }
-export function InvestorDetailsContent({ investor, capitalSnapshot, managerProfitBreakdown, orderedTransactions, activeTab, setActiveTab, onAddCapital, onWithdrawCapital, onWithdrawProfit, onReinvestProfit, onOpenReport, onDeleteTransaction, personalExpenses = [], onStop, onCloseExit, exit = null }: InvestorDetailsContentProps) {
+export function InvestorDetailsContent({ investor, capitalSnapshot, managerProfitBreakdown, orderedTransactions, activeTab, setActiveTab, onAddCapital, onWithdrawCapital, onWithdrawProfit, onReinvestProfit, onOpenReport, onDeleteTransaction, personalExpenses = [], onStop, onCloseExit, exit = null, afterExit }: InvestorDetailsContentProps) {
     const { t, lang } = useLanguage();
     const currentTotalProfit = investor.totalProfit || 0;
     const currentAvailable = Number(investor.availableProfit || 0);
@@ -193,6 +195,7 @@ export function InvestorDetailsContent({ investor, capitalSnapshot, managerProfi
       {isManager && managerProfitBreakdown && <OwnerProfitBreakdownCard breakdown={managerProfitBreakdown}/>}
 
       {exit && <InvestorExitCard status={exit} onPay={() => (currentAvailable > 0.5 ? onWithdrawProfit() : onWithdrawCapital())} onClose={() => onCloseExit?.()}/>}
+      {afterExit}
 
       <SectionCard flush title={t('investors.actions')}>
         {!exit && <ListRow icon={<PlusIcon className="h-5 w-5"/>} tone="profit" title={t('investors.addCapital')} subtitle={t('investors.addCapitalHint')} onClick={onAddCapital}/>}

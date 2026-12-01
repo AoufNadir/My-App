@@ -160,6 +160,8 @@ export function ProfitDistributionSheet({ isOpen, onClose, investors, suggestedT
                         label={t('profitDistribution.totalToDistribute') as string}
                         value={totalInput}
                         onChange={setTotalInput}
+                        onMax={() => setTotalInput(String(payableSuggestedTotal))}
+                        maxDisabled={!(payableSuggestedTotal > 0)}
                         currency="DZD"
                         placeholder={String(payableSuggestedTotal)}
                         hint={suggestedTotal > 0

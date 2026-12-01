@@ -153,6 +153,8 @@ export function PersonalWithdrawalModal({
                     label={t('personalWithdrawal.amount') as string}
                     value={amount}
                     onChange={setAmount}
+                    onMax={() => setAmount(String(Math.max(0, Math.round(availableBalance * 100) / 100)))}
+                    maxDisabled={!method || !(availableBalance > 0)}
                     hint={(
                         <span className="inline-flex flex-wrap items-center gap-1">
                             {mode === 'advance' ? t('personalWithdrawal.deductedLater') : `${t('personalWithdrawal.availableProfitHint')}:`}

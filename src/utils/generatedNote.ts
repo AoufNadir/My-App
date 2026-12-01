@@ -17,6 +17,8 @@ const RULES: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
     [new RegExp(`^Achat(?: de)? ${NUM} ${CUR}$`), (m) => `شراء ${isolate(`${m[1]} ${m[2]}`)}`],
     [new RegExp(`^Vente ${CUR}$`), (m) => `بيع ${m[1]}`],
     [new RegExp(`^Achat ${CUR}$`), (m) => `شراء ${m[1]}`],
+    // V28-2: an offset of the client's debt with his money as an investor.
+    [/^Compensation : dette client déduite de son argent investisseur$/, () => 'خُصم دَينك من مالك عندنا كمستثمر'],
 ];
 
 /** The note as the report shows it in this language. */

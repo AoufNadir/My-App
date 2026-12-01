@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Button } from '../ui/Button';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { cleanExitPlan, type ExitPlan, type ExitStatus } from '../../utils/investorExit';
@@ -96,5 +96,81 @@ export function InvestorExitCard({ status, onPay, onClose }: { status: ExitStatu
           {status.behind >= 1 && <p role="alert" className="text-xs font-bold text-financial-loss">{w.behind} <N v={status.behind} u/></p>}
           <Button type="button" data-testid="investor-exit-pay" onClick={onPay} className="w-full font-bold">{w.pay}</Button>
         </>)}
+    </section>);
+}
+
+// V28-2 (owner): the same person as a client. Linked, the page shows what he is owed as an investor, what he owes as a
+// client, and the net; « déduire » records the offset (no cash moves) only when the owner presses it.
+const L = {
+    ar: {
+        link: 'اربطه بحسابه كعميل', linkHint: 'إن كان له حساب عميل عندك، يظهر الصافي بين الحسابين', choose: 'اختر العميل', save: 'اربط', unlink: 'ألغِ الربط',
+        title: (name: string) => `حسابه كعميل: ${name}`, owedInv: 'له كمستثمر', owesCli: 'عليه كعميل', hasCli: 'له كعميل', net: 'الصافي له', netOwes: 'الصافي عليه',
+        offset: (v: React.ReactNode) => <>اخصم دَينه من ماله ({v})</>, offsetNote: 'تسجيل في الحسابين معاً، بلا أي حركة في الصندوق أو BaridiMob.', amount: 'المبلغ', confirm: 'أكّد الخصم', cancel: 'إلغاء', nothing: 'لا دَين عليه كعميل',
+    },
+    fr: {
+        link: 'Lier à son compte client', linkHint: 'S’il a aussi un compte client, le net des deux comptes s’affiche', choose: 'Choisir le client', save: 'Lier', unlink: 'Délier',
+        title: (name: string) => `Son compte client : ${name}`, owedInv: 'Lui revient (investisseur)', owesCli: 'Il doit (client)', hasCli: 'Lui revient (client)', net: 'Net en sa faveur', netOwes: 'Net qu’il doit',
+        offset: (v: React.ReactNode) => <>Déduire sa dette de son argent ({v})</>, offsetNote: 'Écrit dans les deux comptes, sans mouvement de caisse ni BaridiMob.', amount: 'Montant', confirm: 'Confirmer la déduction', cancel: 'Annuler', nothing: 'Aucune dette client',
+    },
+};
+
+export function InvestorClientLink({ owed, client, clients, onLink, onOffset }: {
+    owed: number;
+    client: { id: string; name: string; balance: number } | null;
+    clients: { id: string; name: string }[];
+    onLink: (clientId: string | null) => Promise<boolean> | boolean;
+    onOffset: (amount: number) => Promise<boolean> | boolean;
+}) {
+    const { lang } = useLanguage();
+    const w = L[lang];
+    const [picking, setPicking] = useState(false);
+    const [chosen, setChosen] = useState('');
+    const [offsetOpen, setOffsetOpen] = useState(false);
+    const [amount, setAmount] = useState('');
+    const [busy, setBusy] = useState(false);
+    if (!client) {
+        return (<section data-testid="investor-client-link" className="rounded-card border border-border bg-surface p-4">
+          {!picking ? (<button type="button" onClick={() => setPicking(true)} className="w-full text-start">
+              <span className="block text-sm font-semibold text-primary">🔗 {w.link}</span>
+              <span className="block text-xs text-neutral-500">{w.linkHint}</span>
+            </button>) : (<div className="space-y-2">
+              <select value={chosen} onChange={(e) => setChosen(e.target.value)} className="h-11 w-full rounded-button border border-border bg-surface px-3 text-sm">
+                <option value="">{w.choose}</option>
+                {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+              <div className="grid grid-cols-2 gap-2">
+                <Button type="button" variant="ghost" onClick={() => setPicking(false)}>{w.cancel}</Button>
+                <Button type="button" disabled={!chosen || busy} onClick={async () => { setBusy(true); await onLink(chosen); setBusy(false); setPicking(false); }}>{w.save}</Button>
+              </div>
+            </div>)}
+        </section>);
+    }
+    const debt = Math.max(0, -client.balance);
+    const net = owed + client.balance;
+    const maxOffset = Math.min(debt, owed);
+    const typed = Number(amount.replace(/\s/g, '').replace(',', '.'));
+    const valid = typed > 0 && typed <= maxOffset + 0.005;
+    return (<section data-testid="investor-client-link" className="space-y-2 rounded-card border border-border bg-surface p-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-bold text-neutral-900">🔗 {w.title(client.name)}</p>
+        <button type="button" onClick={() => onLink(null)} className="text-xs text-neutral-500 underline">{w.unlink}</button>
+      </div>
+      <div className="flex justify-between text-sm"><span className="text-neutral-600">{w.owedInv}</span><span className="font-semibold"><N v={owed} u/></span></div>
+      <div className="flex justify-between text-sm"><span className="text-neutral-600">{client.balance < 0 ? w.owesCli : w.hasCli}</span><span className={`font-semibold ${client.balance < 0 ? 'text-financial-debt' : ''}`}><N v={Math.abs(client.balance)} u/></span></div>
+      <div className="flex justify-between border-t border-border pt-2 text-sm font-bold"><span>{net >= 0 ? w.net : w.netOwes}</span><span><N v={Math.abs(net)} u/></span></div>
+      {debt < 1 ? <p className="text-xs text-neutral-500">{w.nothing}</p> : !offsetOpen ? (
+        <Button type="button" data-testid="investor-offset" onClick={() => { setAmount(String(Math.round(maxOffset * 100) / 100)); setOffsetOpen(true); }} className="w-full font-bold">{w.offset(<N v={maxOffset} u/>)}</Button>
+      ) : (<div className="space-y-2">
+          <label className="block"><span className="block text-xs text-neutral-600">{w.amount}</span>
+            <div className="mt-1 flex gap-2">
+              <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" dir="ltr" className="h-11 min-w-0 flex-1 rounded-button border border-border bg-surface px-3 text-sm"/>
+              <button type="button" onClick={() => setAmount(String(Math.round(maxOffset * 100) / 100))} className="h-11 shrink-0 rounded-button border border-primary px-3 text-xs font-bold text-primary">MAX</button>
+            </div></label>
+          <p className="text-xs text-neutral-500">{w.offsetNote}</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Button type="button" variant="ghost" onClick={() => setOffsetOpen(false)}>{w.cancel}</Button>
+            <Button type="button" data-testid="investor-offset-confirm" disabled={!valid || busy} onClick={async () => { setBusy(true); const ok = await onOffset(typed); setBusy(false); if (ok) setOffsetOpen(false); }} className="font-bold">{w.confirm}</Button>
+          </div>
+        </div>)}
     </section>);
 }

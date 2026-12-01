@@ -10,6 +10,7 @@ import type { InvestorTerm } from '../utils/investorTerms';
 import type { InvestorReportDateRange, PreparedInvestorReport } from '../utils/investorReport';
 import { InvestorTermAlert } from '../components/investors/InvestorTermAlert';
 import { exitStatus, type ExitPlan } from '../utils/investorExit';
+import { InvestorClientLink } from '../components/investor-details/InvestorExitSection';
 interface InvestorDetailsPageProps {
     investor: DerivedInvestor;
     transactions: InvestorTransaction[];
@@ -32,12 +33,26 @@ interface InvestorDetailsPageProps {
     /** V28-1 */
     onStop?: (plan: ExitPlan | null) => Promise<boolean> | boolean;
     onCloseExit?: () => void;
+    /** V28-2 */
+    clients?: { id: string; fullName?: string; nom?: string; prenom?: string; archived?: boolean }[];
+    clientRows?: { clientId: string; montant?: number; affectsBalance?: boolean }[];
+    onLinkClient?: (clientId: string | null) => Promise<boolean> | boolean;
+    onOffset?: (clientId: string, amount: number) => Promise<boolean> | boolean;
 }
-export const InvestorDetailsPage: React.FC<InvestorDetailsPageProps> = ({ investor, transactions, onBack, onAddCapital, onWithdrawCapital, onWithdrawProfit, onReinvestProfit, onDeleteTransaction, prepareReport, capitalSnapshot, managerProfitBreakdown, personalExpenses, term, onStop, onCloseExit }) => {
+export const InvestorDetailsPage: React.FC<InvestorDetailsPageProps> = ({ investor, transactions, onBack, onAddCapital, onWithdrawCapital, onWithdrawProfit, onReinvestProfit, onDeleteTransaction, prepareReport, capitalSnapshot, managerProfitBreakdown, personalExpenses, term, onStop, onCloseExit, clients = [], clientRows = [], onLinkClient, onOffset }) => {
     const { t } = useLanguage();
     const [activeTab, setActiveTab] = useState<'overview' | 'history'>('overview');
     const orderedTransactions = useMemo(() => [...transactions].sort((a, b) => b.timestamp - a.timestamp), [transactions]);
     const exit = useMemo(() => exitStatus(investor, transactions, Date.now()), [investor, transactions]);
+    const nameOf = (c: { fullName?: string; nom?: string; prenom?: string }) => c.fullName || [c.prenom, c.nom].filter(Boolean).join(' ') || '—';
+    const linked = useMemo(() => {
+        const c = investor.linkedClientId ? clients.find((x) => x.id === investor.linkedClientId) : null;
+        if (!c) return null;
+        const balance = Math.round(clientRows.filter((r) => r.clientId === c.id && r.affectsBalance !== false).reduce((s, r) => s + (Number(r.montant) || 0), 0) * 100) / 100;
+        return { id: c.id, name: nameOf(c), balance };
+    }, [investor.linkedClientId, clients, clientRows]);
+    const owed = exit ? exit.remaining : Math.max(0, Number(investor.capitalInvested) || 0) + Math.max(0, Number(investor.displayAvailableProfit ?? investor.availableProfit) || 0);
+    const clientChoices = useMemo(() => clients.filter((c) => !c.archived).map((c) => ({ id: c.id, name: nameOf(c) })).sort((a, b) => a.name.localeCompare(b.name)), [clients]);
     const report = useInvestorReportDialog({ investorId: investor.id, investorName: investor.name, prepareReport });
     return (<div className="anim-page-in flex flex-col gap-3">
       <div className="flex items-center gap-1">
@@ -49,7 +64,7 @@ export const InvestorDetailsPage: React.FC<InvestorDetailsPageProps> = ({ invest
 
       {!exit && term && term.investorId === investor.id && (<InvestorTermAlert term={term} showName={false} onReinvest={onReinvestProfit} onWithdraw={onWithdrawProfit}/>)}
 
-      <InvestorDetailsContent investor={investor} capitalSnapshot={capitalSnapshot} managerProfitBreakdown={managerProfitBreakdown} orderedTransactions={orderedTransactions} activeTab={activeTab} setActiveTab={setActiveTab} onAddCapital={onAddCapital} onWithdrawCapital={onWithdrawCapital} onWithdrawProfit={onWithdrawProfit} onReinvestProfit={onReinvestProfit} onOpenReport={report.open} onDeleteTransaction={onDeleteTransaction} personalExpenses={personalExpenses} onStop={onStop} onCloseExit={onCloseExit} exit={exit}/>
+      <InvestorDetailsContent investor={investor} capitalSnapshot={capitalSnapshot} managerProfitBreakdown={managerProfitBreakdown} orderedTransactions={orderedTransactions} activeTab={activeTab} setActiveTab={setActiveTab} onAddCapital={onAddCapital} onWithdrawCapital={onWithdrawCapital} onWithdrawProfit={onWithdrawProfit} onReinvestProfit={onReinvestProfit} onOpenReport={report.open} onDeleteTransaction={onDeleteTransaction} personalExpenses={personalExpenses} onStop={onStop} onCloseExit={onCloseExit} exit={exit} afterExit={!investor.isManager && !investor.archived && onLinkClient && onOffset ? (<InvestorClientLink owed={owed} client={linked} clients={clientChoices} onLink={onLinkClient} onOffset={(amount) => (linked ? onOffset(linked.id, amount) : false)}/>) : null}/>
 
       {report.dialog}
     </div>);

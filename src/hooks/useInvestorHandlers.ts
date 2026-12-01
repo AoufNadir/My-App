@@ -1527,6 +1527,56 @@ export function useInvestorHandlers(userDocRef: FirestoreDocumentReference, deri
             setIsSaving(false);
         }
     };
+    // V28-2: link the investor to his client account (no figure changes).
+    const handleLinkInvestorClient = async (investorId: string, clientId: string | null) => {
+        try {
+            await userDocRef.collection('investors').doc(investorId).update({ linkedClientId: clientId });
+            return true;
+        }
+        catch (e) {
+            setAlert(saveErrorAlert(e, '❌ Liaison impossible.'));
+            return false;
+        }
+    };
+    // V28-2: offset his client debt with what he is owed: withdrawals from profit then capital, and a client payment of
+    // the same amount, in one batch, with no cash movement (the money neither left nor came in).
+    const handleOffsetInvestorDebt = async (investorId: string, clientId: string, amount: number) => {
+        const investor = derivedInvestors.find((inv: Investor) => inv.id === investorId) as Investor | undefined;
+        const value = roundM(amount);
+        if (!investor || !(value > 0)) return false;
+        const profit = Math.max(0, roundM(Number(investor.availableProfit) || 0));
+        const capital = Math.max(0, roundM(Number(investor.capitalInvested) || 0));
+        if (value > profit + capital + 0.005) {
+            setAlert('⚠️ Montant supérieur à ce qui lui revient.');
+            return false;
+        }
+        setIsSaving(true);
+        try {
+            const { date, time, timestamp } = now();
+            const batch = db.batch();
+            const clientRef = userDocRef.collection('dzd_client_txs').doc();
+            const offsetId = clientRef.id;
+            const fromProfit = roundM(Math.min(value, profit));
+            const fromCapital = roundM(value - fromProfit);
+            const notes = 'Compensation : dette client déduite de son argent investisseur';
+            const rows: [InvestorTransaction['type'], number][] = [['withdraw_profit', fromProfit], ['withdraw_capital', fromCapital]];
+            for (const [type, part] of rows) {
+                if (part < 0.005) continue;
+                batch.set(userDocRef.collection('investor_transactions').doc(), { investorId, type, origin: 'client_offset', amount: part, offsetId, notes, date, time, timestamp });
+            }
+            batch.set(clientRef, { clientId, timestamp, date, time, montant: value, type: 'Règlement Reçu', notes, paymentMethod: 'Compensation', offsetId, linkedInvestorId: investorId });
+            await commitLegacyWithReadModelDeltas({ userDocRef, batch, deltas: [] });
+            setAlert('✅ Compensation enregistrée.');
+            return true;
+        }
+        catch (e) {
+            setAlert(saveErrorAlert(e, '❌ Compensation impossible.'));
+            return false;
+        }
+        finally {
+            setIsSaving(false);
+        }
+    };
     const handleCloseStoppedInvestor = async (investorId: string) => {
         setIsSaving(true);
         try {
@@ -1545,6 +1595,8 @@ export function useInvestorHandlers(userDocRef: FirestoreDocumentReference, deri
     return {
         handleStopInvestor,
         handleCloseStoppedInvestor,
+        handleLinkInvestorClient,
+        handleOffsetInvestorDebt,
         isSaving,
         isInvestorModalOpen,
         setIsInvestorModalOpen,
