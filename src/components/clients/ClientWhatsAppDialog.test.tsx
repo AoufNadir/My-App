@@ -64,4 +64,18 @@ for (const appLang of ['fr', 'ar'] as const) {
     assert.match(message(html), /12[\s\u00A0\u202F]500,00 DZD/, 'a credit is a plain note with the amount');
 }
 
+// V28-7: the absent-client message uses the same window, so its language can be changed; no balance in it.
+{
+    const { absentClientMessage } = await import('../../utils/absentClientMessage');
+    const absent = (clientId: string) => { storage.set('app_lang', 'fr'); return renderToStaticMarkup(<LanguageProvider>
+      <ClientWhatsAppDialog onClose={() => {}} clientId={clientId} clientName="Amine Kaci" balance={0} phone="0555001122" now={NOW} buildMessage={(l) => absentClientMessage('Amine Kaci', l)}/>
+    </LanguageProvider>); };
+    storage.delete('client_report_lang_a9');
+    assert.match(message(absent('a9')), /^السلام عليكم Amine Kaci، كيف حالك؟/, 'absent: Arabic until chosen');
+    assert.match(absent('a9'), /Français/, 'absent: the language can be changed');
+    storage.set('client_report_lang_a9', 'fr');
+    assert.match(message(absent('a9')), /^Bonjour Amine Kaci, comment allez-vous \?/, 'absent: the remembered French');
+    assert.doesNotMatch(message(absent('a9')), /DZD|\d/, 'absent: no amount');
+}
+
 console.log('client WhatsApp window tests passed');

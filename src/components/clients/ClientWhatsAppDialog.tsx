@@ -18,6 +18,10 @@ export type ClientWhatsAppDialogProps = {
     phone?: string;
     /** For tests and screenshots; the time the window opened otherwise */
     now?: Date;
+    /** V28-7: another message than the balance reminder (the absent-client one), in the chosen language */
+    buildMessage?: (lang: 'ar' | 'fr') => string;
+    /** Called once the message is sent or copied */
+    onSent?: () => void;
 };
 
 /**
@@ -25,11 +29,11 @@ export type ClientWhatsAppDialogProps = {
  * French. The language is the client's remembered one (Arabic until chosen) and a change is
  * remembered for that client: the clients list, the report and the summary follow it.
  */
-export function ClientWhatsAppDialog({ onClose, clientId, clientName, balance, phone, now: fixedNow }: ClientWhatsAppDialogProps) {
+export function ClientWhatsAppDialog({ onClose, clientId, clientName, balance, phone, now: fixedNow, buildMessage, onSent }: ClientWhatsAppDialogProps) {
     const { t } = useLanguage();
     const [now] = useState(() => fixedNow ?? new Date());
     const [lang, setLang] = useReportLanguage(clientReportLanguageKey(clientId), CLIENT_DEFAULT_LANGUAGE);
-    const message = useMemo(() => clientWhatsAppMessage({ name: clientName, balance, lang, now }), [clientName, balance, lang, now]);
+    const message = useMemo(() => buildMessage ? buildMessage(lang) : clientWhatsAppMessage({ name: clientName, balance, lang, now }), [buildMessage, clientName, balance, lang, now]);
     // A client without a usable number: the message is shared or copied instead.
     const canOpenChat = Boolean(phone && formatWaNumber(phone));
 
@@ -40,6 +44,7 @@ export function ClientWhatsAppDialog({ onClose, clientId, clientName, balance, p
             navigator.share({ text: message }).catch(() => { });
         else
             navigator.clipboard?.writeText(message).catch(() => { });
+        onSent?.();
         onClose();
     };
 

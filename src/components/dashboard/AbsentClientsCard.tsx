@@ -3,8 +3,7 @@ import { SectionCard } from '../cards';
 import { Button } from '../ui/Button';
 import { WhatsAppIcon } from '../icons/WhatsAppIcon';
 import type { AbsentClient } from '../../services/goalAlerts';
-import { clientReportLanguage } from '../reports/reportLanguage';
-import { formatWaNumber, openWhatsAppChooser, openWhatsAppMessenger } from '../../utils/whatsapp';
+import { ClientWhatsAppDialog } from '../clients/ClientWhatsAppDialog';
 import { absentClientMessage, markAbsentClientMessaged, snoozeAbsentClient, visibleAbsentClients } from '../../utils/absentClientMessage';
 
 export type AbsentClientRow = AbsentClient & { name: string; phone?: string };
@@ -35,16 +34,13 @@ const W = {
  */
 export function AbsentClientsCard({ clients, lang, onOpenClient }: { clients: readonly AbsentClientRow[]; lang: 'ar' | 'fr'; onOpenClient?: (id: string) => void }) {
     const [, redraw] = useState(0);
+    // V28-7: « send » opens the preview with the language choice (remembered for that client), not WhatsApp at once.
+    const [sending, setSending] = useState<AbsentClientRow | null>(null);
     const rows = visibleAbsentClients(clients);
     if (!rows.length) return null;
     const w = W[lang];
-    const send = (c: AbsentClientRow) => {
-        const text = absentClientMessage(c.name, clientReportLanguage(c.clientId));
-        if (c.phone && formatWaNumber(c.phone)) openWhatsAppMessenger(c.phone, text);
-        else openWhatsAppChooser(text);
-        markAbsentClientMessaged(c.clientId);
-        redraw((v) => v + 1);
-    };
+    const send = (c: AbsentClientRow) => setSending(c);
+    const sent = (c: AbsentClientRow) => { markAbsentClientMessaged(c.clientId); redraw((v) => v + 1); };
     const later = (id: string) => { snoozeAbsentClient(id); redraw((v) => v + 1); };
     return (<SectionCard title={w.title} flush>
       <ul className="divide-y divide-border">
@@ -64,5 +60,6 @@ export function AbsentClientsCard({ clients, lang, onOpenClient }: { clients: re
           </li>
         </Fragment>))}
       </ul>
+      {sending && (<ClientWhatsAppDialog onClose={() => setSending(null)} clientId={sending.clientId} clientName={sending.name} balance={0} phone={sending.phone} buildMessage={(l) => absentClientMessage(sending.name, l)} onSent={() => sent(sending)}/>)}
     </SectionCard>);
 }

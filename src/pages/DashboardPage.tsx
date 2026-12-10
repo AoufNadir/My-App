@@ -650,6 +650,9 @@ function DashboardContent({
             semantic: 'auto',
         }}/>
 
+      {/* V28-7 (owner): the month goal right under the profit summary. */}
+      <GoalCard goal={monthlyGoal} profit={dailyOverview.monthToDateProfit} suggested={suggestedGoal} onSave={onSaveGoal} coach={goalCoach} minimum={minimumGoal} onKeepGoal={onKeepGoal}/>
+
       <StatTileGrid>
         {(isAccountShown('Caisse') || capitalSnapshot.caisseBalance !== 0) && <StatTile label={t('common.caisseBalance') as string} value={capitalSnapshot.caisseBalance} icon={<WalletIcon className="h-3.5 w-3.5"/>} tone="dzd"/>}
         {(isAccountShown('BaridiMob') || capitalSnapshot.baridiBalance !== 0) && <StatTile label={t('common.baridiBalance') as string} value={capitalSnapshot.baridiBalance} icon={<LandmarkIcon className="h-3.5 w-3.5"/>} tone="dzd"/>}
@@ -712,8 +715,6 @@ function DashboardContent({
           />
         </SectionCard>
       )}
-
-      <GoalCard goal={monthlyGoal} profit={dailyOverview.monthToDateProfit} suggested={suggestedGoal} onSave={onSaveGoal} coach={goalCoach} minimum={minimumGoal} onKeepGoal={onKeepGoal}/>
 
 
       {/* V28-5: the rest, folded: opened with one tap. */}
