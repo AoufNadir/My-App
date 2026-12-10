@@ -308,7 +308,8 @@ for (const [name, renderScreen] of Object.entries(SCREENS) as Array<[keyof typeo
         const [fullBody, bar] = splitAtBar(renderScreen(lang));
         // P4: the two price-guide lines (segment, suggested price, gain, share of the goal) are new on purpose;
         // they are checked on their own below and left out of the « same numbers » comparison.
-        const body = fullBody.replace(/<div[^>]*data-testid="price-guide"[\s\S]*?<\/div>/, '');
+        // V28-8: several warnings fold into one line that counts them (« 4 alertes »): the count is not an amount.
+        const body = fullBody.replace(/<div[^>]*data-testid="price-guide"[\s\S]*?<\/div>/, '').replace(/<summary data-testid="price-alerts"[\s\S]*?<\/summary>/, '');
         // V23-1: the readable echo of a typed number (« 246 500 · 246,5 mille ») only repeats the field; it is left aside.
         const bodyWithoutEcho = body.replace(/<span data-readable-amount=""[^>]*>(?:[^<]|<!--[^>]*-->)*<\/span>/g, '');
         const inBody = showSpaces(distinctScreenNumbers(bodyWithoutEcho));
@@ -576,7 +577,7 @@ for (const lang of ['fr', 'ar'] as const) {
     assert.equal((none.match(/role="radio" aria-checked="false"/g) || []).length, 3, `${lang}: three cards`);
     assert.ok(none.includes(esc(tr.paymentChoose)), `${lang}: asks to choose`);
     for (const hint of ['paymentCreditHint', 'paymentBaridiHint', 'paymentCashHint'])
-        assert.ok(none.includes(esc(tr[hint])), `${lang}: ${hint} written under its card`);
+        assert.ok(none.includes(`title="${esc(tr[hint])}"`), `${lang}: ${hint} kept as the card's title (V28-8: three small cards side by side)`);
     for (const status of ['credit', 'baridi', 'cash'] as const) {
         const html = transactionWindow(lang, { ...sale, clientPaymentStatus: status });
         assert.equal((html.match(/role="radio" aria-checked="true"/g) || []).length, 1, `${lang}: ${status}: one card checked`);

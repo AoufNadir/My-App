@@ -559,8 +559,8 @@ export function MainTransactionDialog({ transactions, clientTransactionsDzd, pro
 
             <ModalContent className="space-y-3 bg-app-bg px-4 py-4 sm:px-5">
                 {mode && (<>
-                        {/* What: operation and currency, then the balance and average price they act on */}
-                        <FormCard>
+                        {/* V28-8: in a sale, balance and average price sit under their own fields (quantity, price); the buy windows keep them here */}
+                        {(isChoosingSource || !isSellMode || Boolean(fieldError('sellAmount'))) && (<FormCard>
                             <dl className="grid grid-cols-2 gap-2">
                                 <div className="min-w-0 rounded-button bg-surface-muted px-3 py-2">
                                     <dt className="truncate text-xs font-semibold text-neutral-500">{t('common.balance')}</dt>
@@ -571,7 +571,7 @@ export function MainTransactionDialog({ transactions, clientTransactionsDzd, pro
                                     <dd className="mt-0.5 text-sm font-bold tabular-nums text-neutral-900"><span dir="ltr">{activeStats.avgBuy.toFixed(2)} {t('common.dinar')}</span></dd>
                                 </div>
                             </dl>
-                        </FormCard>
+                        </FormCard>)}
 
                         {/* Buy USDT: choose funding source */}
                         {mode === 'buy_usdt' && !buyUsdtMode && (<FormCard title={t('transactions.fundingQuestion')} description={t('transactions.fundingHint')}>
@@ -698,7 +698,8 @@ export function MainTransactionDialog({ transactions, clientTransactionsDzd, pro
                                 </FormCard>
                                 {!isUsdtSellSettledInEur && renderAssistant(applySellPriceFromAssistant, parseAndEvaluate(sellPrice))}
                                 <FormCard title={t('transactions.stepHowMuch')}>
-                                {mode === 'sell_usdt' && !eurHiddenHere && (!onCrossTrade || isUsdtSellSettledInEur) && (<div>
+                                {/* V28-8: the receiving currency only when the sale is settled in EUR: « sell for dinars » already said DZD */}
+                                {mode === 'sell_usdt' && !eurHiddenHere && isUsdtSellSettledInEur && (<div>
                                         <p className="mb-1.5 text-sm font-medium text-neutral-700">{t('transactions.settlementCurrency')}</p>
                                         <SegmentedControl size="md" ariaLabel={t('transactions.settlementCurrency') as string} value={sellSettlementCurrency === 'EUR' ? 'EUR' : 'DZD'} onChange={(currency) => (currency === 'EUR' ? chooseSellWithEur() : chooseSellWithDzd())} options={[
                                             { id: 'DZD', label: 'DZD', tone: 'primary' },
@@ -713,6 +714,8 @@ export function MainTransactionDialog({ transactions, clientTransactionsDzd, pro
                                     {renderReadonlyEurRateField()}
                                 </>) : (<>
                                     <div data-op-quantity="">{renderSellQuantityField()}</div>
+                                    {renderSellPriceField()}
+                                    {/* V28-8: the price field first, the suggested prices under it */}
                                     {activeSmartPricing && (
                                     <SmartPricePanel
                                         smartPricing={activeSmartPricing}
@@ -728,7 +731,6 @@ export function MainTransactionDialog({ transactions, clientTransactionsDzd, pro
                                         smartQuoteRef={smartQuoteRef}
                                     />
                                 )}
-                                    {renderSellPriceField()}
                                     {renderSellTotalField()}
                                 </>)}
                                 </FormCard>

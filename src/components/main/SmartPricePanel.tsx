@@ -119,6 +119,7 @@ export function SmartPricePanel({
         return <p className="rounded-card bg-warning-bg px-3 py-2 text-xs font-semibold text-warning">{t('smartPricing.noPam')}</p>;
     }
     const importantReasons = quote.reasonCodes.filter((reason) => IMPORTANT_REASONS.has(reason));
+    const foldable = importantReasons.filter((reason) => reason !== 'credit_over_limit');
     const corridor = [
         { source: 'opening' as const, label: t('smartPricing.opening'), price: quote.corridor.openingPrice },
         { source: 'target' as const, label: t('smartPricing.target'), price: quote.corridor.targetPrice },
@@ -162,7 +163,13 @@ export function SmartPricePanel({
                 <div role="alert" className="space-y-0.5 text-xs">
                     {quote.actual.belowPam && <p className="font-bold text-financial-loss">⛔ {t('smartPricing.belowPam')}</p>}
                     {!quote.actual.belowPam && quote.actual.belowFloor && <p className="font-bold text-financial-loss">⚠ {t('smartPricing.belowFloor')}</p>}
-                    {importantReasons.map((reason) => (<p key={reason} className="font-semibold text-warning">⚠ {t(`smartPricing.reasons.${reason}`)}</p>))}
+                    {/* V28-8: one warning shows as it is; several fold into one line opened with a tap */}
+                    {/* the debt over the client's limit is always written out */}
+                    {importantReasons.filter((reason) => reason === 'credit_over_limit' || foldable.length === 1).map((reason) => (<p key={reason} className="font-semibold text-warning">⚠ {t(`smartPricing.reasons.${reason}`)}</p>))}
+                    {foldable.length > 1 && (<details className="group">
+                        <summary data-testid="price-alerts" className="cursor-pointer list-none font-semibold text-warning">⚠ {(lang === 'ar' ? '{n} تنبيهات أخرى عن هذا البيع' : '{n} autres alertes sur cette vente').replace('{n}', String(foldable.length))} <span className="text-neutral-500 group-open:hidden">{lang === 'ar' ? '· اعرضها' : '· voir'}</span></summary>
+                        {foldable.map((reason) => (<p key={reason} className="mt-0.5 font-semibold text-warning">⚠ {t(`smartPricing.reasons.${reason}`)}</p>))}
+                    </details>)}
                 </div>
             )}
         </div>
