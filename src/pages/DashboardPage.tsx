@@ -650,52 +650,6 @@ function DashboardContent({
             semantic: 'auto',
         }}/>
 
-      {unexplainedMovementCount > 0 && onReviewMovements && (<button type="button" onClick={onReviewMovements} className="flex w-full items-center gap-3 rounded-card border border-financial-debt/30 bg-financial-debt-bg px-4 py-3 text-start">
-          <AlertTriangleIcon aria-hidden="true" className="h-5 w-5 shrink-0 text-financial-debt"/>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-bold text-neutral-900">{fillTemplate(t('movementReview.homeTitle') as string, { count: <CountText value={unexplainedMovementCount}/> })}</span>
-            <span className="mt-0.5 block text-xs text-neutral-600">{t('movementReview.homeBody')}</span>
-          </span>
-          <span className="shrink-0 text-sm font-bold text-financial-debt">{t('movementReview.homeAction')}</span>
-        </button>)}
-
-      {onOpenDayClose && new Date().getHours() >= 17 && (<button type="button" data-testid="day-close-card" onClick={onOpenDayClose} className="flex min-h-touch w-full items-center gap-3 rounded-card border border-primary/30 bg-primary/5 px-4 py-3 text-start transition-colors hover:bg-primary/10">
-          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><CheckIcon className="h-5 w-5"/></span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-bold text-neutral-900">{lang === 'ar' ? 'إقفال اليوم' : 'Clôture du jour'}</span>
-            <span className="block text-xs text-neutral-500">{lang === 'ar' ? 'مبيعات اليوم وربحه، ثم عدّ الصندوق' : 'Ventes et bénéfice du jour, puis le comptage'}</span>
-          </span>
-          <ChevronRightIcon aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-400 rtl:-scale-x-100"/>
-        </button>)}
-
-      {onQuickExpense && (<button type="button" onClick={onQuickExpense} className="flex min-h-touch w-full items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 text-start transition-colors hover:bg-surface-muted">
-          <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-financial-loss-bg text-financial-loss"><WalletIcon className="h-5 w-5"/></span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-bold text-neutral-900">{t('habits.quickExpense')}</span>
-            <span className="block text-xs text-neutral-500">{t('habits.quickExpenseHint')}</span>
-          </span>
-          <ChevronRightIcon aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-400 rtl:-scale-x-100"/>
-        </button>)}
-
-      {habits && (habits.smallExpenses.budget > 0 || habits.lateRecordings > 0) && (<div className="space-y-2 rounded-card border border-border bg-surface px-4 py-3">
-          {habits.smallExpenses.budget > 0 && (<div>
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="text-xs font-semibold text-neutral-500">{t('habits.smallTitle')}</span>
-                <bdi dir="ltr" className={`text-sm font-bold tabular-nums ${habits.smallExpenses.spent > habits.smallExpenses.budget ? 'text-financial-loss' : 'text-neutral-900'}`}>{Math.round(habits.smallExpenses.spent).toLocaleString('fr-FR')} / {Math.round(habits.smallExpenses.budget).toLocaleString('fr-FR')} DZD</bdi>
-              </div>
-              <span role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round((habits.smallExpenses.spent / habits.smallExpenses.budget) * 100))} className="mt-1.5 block h-2 w-full overflow-hidden rounded-full bg-surface-muted">
-                <span className={`block h-full rounded-full ${habits.smallExpenses.spent > habits.smallExpenses.budget ? 'bg-financial-loss' : 'bg-financial-debt'}`} style={{ width: `${Math.min(100, (habits.smallExpenses.spent / habits.smallExpenses.budget) * 100)}%` }}/>
-              </span>
-            </div>)}
-          {habits.lateRecordings > 0 && <p className="text-xs font-semibold text-financial-debt">{fillTemplate(t('habits.lateCount') as string, { count: <CountText value={habits.lateRecordings}/> })}</p>}
-        </div>)}
-
-      <GoalCard goal={monthlyGoal} profit={dailyOverview.monthToDateProfit} suggested={suggestedGoal} onSave={onSaveGoal} coach={goalCoach} minimum={minimumGoal} onKeepGoal={onKeepGoal}/>
-
-      {goalAlerts && goalAlerts.absent.length > 0 && <AbsentClientsCard clients={goalAlerts.absent} lang={lang} onOpenClient={onOpenClient}/>}
-
-      {serviceProfitCard}
-
       <StatTileGrid>
         {(isAccountShown('Caisse') || capitalSnapshot.caisseBalance !== 0) && <StatTile label={t('common.caisseBalance') as string} value={capitalSnapshot.caisseBalance} icon={<WalletIcon className="h-3.5 w-3.5"/>} tone="dzd"/>}
         {(isAccountShown('BaridiMob') || capitalSnapshot.baridiBalance !== 0) && <StatTile label={t('common.baridiBalance') as string} value={capitalSnapshot.baridiBalance} icon={<LandmarkIcon className="h-3.5 w-3.5"/>} tone="dzd"/>}
@@ -715,6 +669,36 @@ function DashboardContent({
 
       <QuickSituationCard toReceive={totalDebt} toPay={quickPayable} liquidityGap={liquidityGap} onOpen={onOpenTreasury}/>
 
+      {/* V28-5: what needs the owner now, together. */}
+      {unexplainedMovementCount > 0 && onReviewMovements && (<button type="button" onClick={onReviewMovements} className="flex w-full items-center gap-3 rounded-card border border-financial-debt/30 bg-financial-debt-bg px-4 py-3 text-start">
+          <AlertTriangleIcon aria-hidden="true" className="h-5 w-5 shrink-0 text-financial-debt"/>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-bold text-neutral-900">{fillTemplate(t('movementReview.homeTitle') as string, { count: <CountText value={unexplainedMovementCount}/> })}</span>
+            <span className="mt-0.5 block text-xs text-neutral-600">{t('movementReview.homeBody')}</span>
+          </span>
+          <span className="shrink-0 text-sm font-bold text-financial-debt">{t('movementReview.homeAction')}</span>
+        </button>)}
+
+      {goalAlerts && goalAlerts.absent.length > 0 && <AbsentClientsCard clients={goalAlerts.absent} lang={lang} onOpenClient={onOpenClient}/>}
+
+
+      {(onQuickExpense || (onOpenDayClose && new Date().getHours() >= 17)) && (<div className="flex gap-2">
+        {onOpenDayClose && new Date().getHours() >= 17 && (<button type="button" data-testid="day-close-card" onClick={onOpenDayClose} className="flex min-h-touch min-w-0 flex-1 items-center gap-2 rounded-card border border-primary/30 bg-primary/5 px-3 py-3 text-start transition-colors hover:bg-primary/10">
+            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><CheckIcon className="h-5 w-5"/></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold text-neutral-900">{lang === 'ar' ? 'إقفال اليوم' : 'Clôture du jour'}</span>
+              <span className="block truncate text-xs text-neutral-500">{lang === 'ar' ? 'مبيعات اليوم وربحه، ثم عدّ الصندوق' : 'Ventes et bénéfice du jour, puis le comptage'}</span>
+            </span>
+                    </button>)}
+        {onQuickExpense && (<button type="button" onClick={onQuickExpense} className="flex min-h-touch min-w-0 flex-1 items-center gap-2 rounded-card border border-border bg-surface px-3 py-3 text-start transition-colors hover:bg-surface-muted">
+            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-financial-loss-bg text-financial-loss"><WalletIcon className="h-5 w-5"/></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-bold text-neutral-900">{t('habits.quickExpense')}</span>
+              <span className="block truncate text-xs text-neutral-500">{t('habits.quickExpenseHint')}</span>
+            </span>
+                    </button>)}
+        </div>)}
+
       {/* Same operation feed as Journal des Opérations, limited to the latest rows. */}
       {recentTransactionCount > 0 && (
         <SectionCard title={t('dashboard.lastOperations')} actionLabel={t('dashboard.seeAll') as string} onAction={onOpenTransactions} flush>
@@ -730,6 +714,32 @@ function DashboardContent({
           />
         </SectionCard>
       )}
+
+      <GoalCard goal={monthlyGoal} profit={dailyOverview.monthToDateProfit} suggested={suggestedGoal} onSave={onSaveGoal} coach={goalCoach} minimum={minimumGoal} onKeepGoal={onKeepGoal}/>
+
+
+      {/* V28-5: the rest, folded: opened with one tap. */}
+      {((habits && (habits.smallExpenses.budget > 0 || habits.lateRecordings > 0)) || serviceProfitCard) && (<details className="group rounded-card border border-border bg-surface">
+          <summary className="flex min-h-touch cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-bold text-neutral-900">
+            {lang === 'ar' ? 'المزيد: المصاريف الصغيرة والأعمال الأخرى' : 'Plus : petites dépenses et autres activités'}
+            <ChevronRightIcon aria-hidden="true" className="h-5 w-5 shrink-0 rotate-90 text-neutral-400 transition-transform group-open:-rotate-90"/>
+          </summary>
+          <div className="flex flex-col gap-3 px-3 pb-3">
+          {habits && (habits.smallExpenses.budget > 0 || habits.lateRecordings > 0) && (<div className="space-y-2 rounded-card border border-border bg-surface px-4 py-3">
+              {habits.smallExpenses.budget > 0 && (<div>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-xs font-semibold text-neutral-500">{t('habits.smallTitle')}</span>
+                    <bdi dir="ltr" className={`text-sm font-bold tabular-nums ${habits.smallExpenses.spent > habits.smallExpenses.budget ? 'text-financial-loss' : 'text-neutral-900'}`}>{Math.round(habits.smallExpenses.spent).toLocaleString('fr-FR')} / {Math.round(habits.smallExpenses.budget).toLocaleString('fr-FR')} DZD</bdi>
+                  </div>
+                  <span role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round((habits.smallExpenses.spent / habits.smallExpenses.budget) * 100))} className="mt-1.5 block h-2 w-full overflow-hidden rounded-full bg-surface-muted">
+                    <span className={`block h-full rounded-full ${habits.smallExpenses.spent > habits.smallExpenses.budget ? 'bg-financial-loss' : 'bg-financial-debt'}`} style={{ width: `${Math.min(100, (habits.smallExpenses.spent / habits.smallExpenses.budget) * 100)}%` }}/>
+                  </span>
+                </div>)}
+              {habits.lateRecordings > 0 && <p className="text-xs font-semibold text-financial-debt">{fillTemplate(t('habits.lateCount') as string, { count: <CountText value={habits.lateRecordings}/> })}</p>}
+            </div>)}
+            {serviceProfitCard}
+          </div>
+        </details>)}
 
     </div>);
 }

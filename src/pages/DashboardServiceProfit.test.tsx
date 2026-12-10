@@ -165,9 +165,10 @@ for (const period of PERIODS) {
     assert.ok(!cardAmounts.includes(amountText(TRADING[period])), `${period}: the card has no sales profit`);
     for (const other of PERIODS.filter((candidate) => candidate !== period))
         assert.ok(!amountsIn(html).includes(amountText(SERVICES[other].manual + SERVICES[other].digital)), `${period}: the ${other} figures of the card are hidden`);
-    // Order on the page: the hero, then the card, then the balances.
+    // Order on the page (V28-5): the hero, the balances, then the card inside « Plus », folded.
     assert.ok(html.indexOf(escapeHtml(fr.dashboard.profitSummary)) < html.indexOf(cardTitle(fr)), `${period}: the card comes under the hero`);
-    assert.ok(html.indexOf(cardTitle(fr)) < html.indexOf(escapeHtml((translations.fr as unknown as { common: Record<string, string> }).common.caisseBalance)), `${period}: and above the balances`);
+    assert.ok(html.indexOf(cardTitle(fr)) > html.indexOf(escapeHtml((translations.fr as unknown as { common: Record<string, string> }).common.caisseBalance)), `${period}: and under the balances`);
+    assert.ok(html.lastIndexOf('<details', html.indexOf(cardTitle(fr))) > html.indexOf(escapeHtml((translations.fr as unknown as { common: Record<string, string> }).common.caisseBalance)), `${period}: inside the folded « Plus »`);
 }
 
 // ---- 2. Only the businesses that have earned something get a line ----
