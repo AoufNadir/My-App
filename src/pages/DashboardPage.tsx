@@ -687,16 +687,14 @@ function DashboardContent({
             <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"><CheckIcon className="h-5 w-5"/></span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-bold text-neutral-900">{lang === 'ar' ? 'إقفال اليوم' : 'Clôture du jour'}</span>
-              <span className="block truncate text-xs text-neutral-500">{lang === 'ar' ? 'مبيعات اليوم وربحه، ثم عدّ الصندوق' : 'Ventes et bénéfice du jour, puis le comptage'}</span>
             </span>
-                    </button>)}
+          </button>)}
         {onQuickExpense && (<button type="button" onClick={onQuickExpense} className="flex min-h-touch min-w-0 flex-1 items-center gap-2 rounded-card border border-border bg-surface px-3 py-3 text-start transition-colors hover:bg-surface-muted">
             <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-financial-loss-bg text-financial-loss"><WalletIcon className="h-5 w-5"/></span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-bold text-neutral-900">{t('habits.quickExpense')}</span>
-              <span className="block truncate text-xs text-neutral-500">{t('habits.quickExpenseHint')}</span>
             </span>
-                    </button>)}
+          </button>)}
         </div>)}
 
       {/* Same operation feed as Journal des Opérations, limited to the latest rows. */}
