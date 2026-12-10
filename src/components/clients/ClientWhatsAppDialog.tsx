@@ -46,13 +46,13 @@ export function ClientWhatsAppDialog({ onClose, clientId, clientName, balance, p
     return (<Modal isOpen onClose={onClose} className="max-w-md bg-surface">
       <ModalHeader onClose={onClose}>
         <ModalTitle className="text-base sm:text-lg">{t('clients.whatsAppDialogTitle')}</ModalTitle>
-        <p className="truncate text-[13px] text-neutral-500">{clientName}</p>
+        <p className="truncate text-sm text-neutral-500">{clientName}</p>
       </ModalHeader>
       <ModalContent className="flex flex-col gap-4 px-4 py-4 sm:px-5">
         <ReportLanguagePicker value={lang} onChange={setLang} label={t('clients.whatsAppLanguage') as string}/>
         <section aria-label={t('clients.whatsAppPreview') as string} className="flex flex-col gap-2">
           <p className="text-sm font-semibold leading-snug text-neutral-700">{t('clients.whatsAppPreview')}</p>
-          <div dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} data-testid="whatsapp-message" className={`whitespace-pre-line rounded-card border border-[#25D366]/30 bg-[#25D366]/10 px-4 py-3 text-[15px] leading-relaxed text-neutral-900 ${lang === 'ar' ? 'font-arabic' : 'font-latin'}`}>{message}</div>
+          <div dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} data-testid="whatsapp-message" className={`whitespace-pre-line rounded-card border border-[#25D366]/30 bg-[#25D366]/10 px-4 py-3 text-base leading-relaxed text-neutral-900 ${lang === 'ar' ? 'font-arabic' : 'font-latin'}`}>{message}</div>
         </section>
       </ModalContent>
       <OperationFooter>

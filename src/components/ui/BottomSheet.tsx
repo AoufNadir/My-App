@@ -31,7 +31,7 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({ isOpen, onClose, child
     if (!isOpen)
         return null;
     return inBody(<div onClick={onClose} className="anim-backdrop-in fixed inset-0 bg-overlay z-50 flex items-end justify-center">
-      <div ref={sheetRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onClick={(e: React.MouseEvent) => e.stopPropagation()} className={`anim-sheet-in relative max-h-[95dvh] w-full max-w-full overflow-hidden rounded-t-2xl bg-surface pb-[env(safe-area-inset-bottom)] text-neutral-900 shadow-dialog outline-none sm:max-w-md ${className}`}>
+      <div ref={sheetRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onClick={(e: React.MouseEvent) => e.stopPropagation()} className={`anim-sheet-in relative max-h-[95dvh] w-full max-w-full overflow-hidden rounded-t-card bg-surface pb-[env(safe-area-inset-bottom)] text-neutral-900 shadow-dialog outline-none sm:max-w-md ${className}`}>
         <div ref={handleRef} className="flex cursor-grab touch-none items-center justify-center pb-1.5 pt-2 active:cursor-grabbing" aria-hidden="true">
           <span className="block h-1.5 w-10 rounded-full bg-neutral-300"/>
         </div>

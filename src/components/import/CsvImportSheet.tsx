@@ -144,7 +144,7 @@ export function CsvImportSheet({ isOpen, onClose, title, fields, onConfirm }: Cs
 
                         <section>
                             <h3 className="text-sm font-semibold mb-2">{t('clients.importPreview')}</h3>
-                            <div className="overflow-x-auto rounded-md border border-border">
+                            <div className="overflow-x-auto rounded-button border border-border">
                                 <table className="w-full text-xs">
                                     <thead>
                                         <tr className="bg-surface-muted">

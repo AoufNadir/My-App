@@ -97,14 +97,14 @@ export function TransactionDisplayList({
                         {tx.icon}
                       </div>
 
-                      <p className="min-w-0 truncate text-[15px] font-semibold leading-snug text-neutral-900">
+                      <p className="min-w-0 truncate text-base font-semibold leading-snug text-neutral-900">
                         {normalizeLedgerLabel(tx.typeLabel)}
                       </p>
-                      <p dir="ltr" className={`min-w-0 max-w-[8.75rem] justify-self-end truncate text-end text-[15px] font-semibold leading-snug tabular-nums ${tx.amountColor}`}>
+                      <p dir="ltr" className={`min-w-0 max-w-[8.75rem] justify-self-end truncate text-end text-base font-semibold leading-snug tabular-nums ${tx.amountColor}`}>
                         {tx.amountLabel}
                       </p>
 
-                      <p className={`min-w-0 truncate text-[13px] leading-snug ${contextText ? 'font-medium text-neutral-700' : 'text-neutral-500'}`}>
+                      <p className={`min-w-0 truncate text-sm leading-snug ${contextText ? 'font-medium text-neutral-700' : 'text-neutral-500'}`}>
                         {detailText}
                       </p>
                       <p dir="ltr" className="min-w-0 max-w-[7.5rem] justify-self-end truncate text-end text-xs leading-snug text-neutral-500">

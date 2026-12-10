@@ -79,7 +79,7 @@ export function InsightsCard({ lang, insights, clientName }: { lang: Lang2; insi
               </div>
             </Fragment>);
         })}
-        {insights.some((i) => i.impact > 0) && <p className="mt-1 text-[11px] text-neutral-400">{w.impactHint}</p>}
+        {insights.some((i) => i.impact > 0) && <p className="mt-1 text-xs text-neutral-400">{w.impactHint}</p>}
       </div>
     </SectionCard>);
 }
@@ -103,7 +103,7 @@ export function CapitalUseCard({ lang, use }: { lang: Lang2; use: CapitalUse }) 
     const w = W[lang];
     const tile = (value: ReactNode, label: string, warn = false) => (<div className="min-w-0 rounded-button bg-surface-muted px-2.5 py-2">
         <div className={`text-lg font-bold ${warn ? 'text-financial-debt' : 'text-neutral-900'}`}>{value}</div>
-        <div className="text-[11.5px] leading-snug text-neutral-500">{label}</div>
+        <div className="text-xs leading-snug text-neutral-500">{label}</div>
       </div>);
     return (<SectionCard title={w.capital}>
       <div data-testid="an-capital" className="grid grid-cols-3 gap-2">

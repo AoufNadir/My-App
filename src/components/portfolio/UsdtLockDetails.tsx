@@ -74,7 +74,7 @@ export function UsdtLockDetails({ portfolioStats, hasUnmigratedRecentBuys, onApp
           <div className="flex items-start gap-3 rounded-card border border-info/25 bg-financial-asset-bg p-3">
             <InfoIcon aria-hidden="true" className="mt-px h-5 w-5 shrink-0 text-financial-asset"/>
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-bold text-neutral-900">{t('treasury.nextUnlock')}</p>
+              <p className="text-sm font-bold text-neutral-900">{t('treasury.nextUnlock')}</p>
               <p className="mt-0.5 text-sm font-extrabold tabular-nums text-neutral-900" dir="ltr">{formatUsdt(nextBatch.quantity)} USDT</p>
               <p className="mt-0.5 text-xs text-neutral-700">{t('treasury.available')} {formatUnlockLabel(nextBatch.lockedUntil, t)}</p>
             </div>
@@ -105,7 +105,7 @@ export function UsdtLockDetails({ portfolioStats, hasUnmigratedRecentBuys, onApp
         </>) : locked === 0 && total > 0 ? (<div className="flex items-start gap-3 rounded-card border border-success/25 bg-financial-profit-bg p-3">
           <CheckIcon aria-hidden="true" className="mt-px h-5 w-5 shrink-0 text-financial-profit"/>
           <div className="min-w-0">
-            <p className="text-[13px] font-bold text-neutral-900">{t('emptyStates.locked.none')}</p>
+            <p className="text-sm font-bold text-neutral-900">{t('emptyStates.locked.none')}</p>
             <p className="text-xs text-neutral-700">{t('treasury.allStockAvailable')}</p>
           </div>
         </div>) : null}

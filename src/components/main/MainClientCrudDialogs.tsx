@@ -82,7 +82,7 @@ function MainClientCrudDialogsComponent({ txToDelete, setTxToDelete, t, handleDe
                         </div>
                     </div>
                     {/* V12-13: a P2P platform account */}
-                    {setClientIsP2P && (<div className="flex items-center justify-between rounded-xl border border-border bg-surface-muted px-4 py-3">
+                    {setClientIsP2P && (<div className="flex items-center justify-between rounded-card border border-border bg-surface-muted px-4 py-3">
                         <div>
                             <p className="text-sm font-semibold text-neutral-700">{t('clients.p2pToggle')}</p>
                             <p className="mt-0.5 text-xs text-neutral-500">{t('clients.p2pToggleHint')}</p>
@@ -93,7 +93,7 @@ function MainClientCrudDialogsComponent({ txToDelete, setTxToDelete, t, handleDe
                             <span className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition-transform ${clientIsP2P ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-0'}`}/>
                         </button>
                     </div>)}
-                    {setClientIsAgent && (<div className="flex items-center justify-between rounded-xl border border-border bg-surface-muted px-4 py-3">
+                    {setClientIsAgent && (<div className="flex items-center justify-between rounded-card border border-border bg-surface-muted px-4 py-3">
                         <div>
                             <p className="text-sm font-semibold text-neutral-700">{t('clients.agentToggle')}</p>
                             <p className="mt-0.5 text-xs text-neutral-500">{t('clients.agentToggleHint')}</p>
@@ -105,7 +105,7 @@ function MainClientCrudDialogsComponent({ txToDelete, setTxToDelete, t, handleDe
                         </button>
                     </div>)}
                     {/* Fournisseur toggle */}
-                    <div className="flex items-center justify-between rounded-xl border border-border bg-surface-muted px-4 py-3">
+                    <div className="flex items-center justify-between rounded-card border border-border bg-surface-muted px-4 py-3">
                         <div>
                             <p className="text-sm font-semibold text-neutral-700">{t('clients.supplierToggle')}</p>
                             <p className="mt-0.5 text-xs text-neutral-500">{t('clients.supplierToggleHint')}</p>
@@ -152,14 +152,14 @@ function MainClientCrudDialogsComponent({ txToDelete, setTxToDelete, t, handleDe
                     <ModalTitle className="text-base sm:text-lg">{t('clients.duplicateTitle')}</ModalTitle>
                 </ModalHeader>
                 <ModalContent className="px-4 py-4 sm:px-5 space-y-2">
-                    {duplicateMatches.map(({ client, fields, archived }) => (<div key={client.id} className="rounded-xl border border-border bg-surface-muted px-3 py-2">
+                    {duplicateMatches.map(({ client, fields, archived }) => (<div key={client.id} className="rounded-card border border-border bg-surface-muted px-3 py-2">
                             <div className="flex items-center justify-between gap-2">
                                 <p className="text-sm font-bold text-neutral-800">{client.fullName || client.nom}</p>
                                 {archived && (<span className="rounded-full bg-neutral-200 px-2 py-0.5 text-xs font-bold text-neutral-600">{t('clients.duplicateDeleted')}</span>)}
                             </div>
                             <p dir="ltr" className="text-xs text-neutral-500 rtl:text-end">{[client.phone, client.redotpayId, client.binanceEmail].filter(Boolean).join(' · ')}</p>
                             <p className="mt-1 text-xs font-semibold text-warning">{fields.map((field) => t(DUPLICATE_FIELD_LABEL_KEYS[field])).join(' · ')}</p>
-                            {archived && (<Button onClick={() => restoreArchivedClient(client.id)} disabled={isSaving} className="mt-2 w-full rounded-lg bg-primary/10 py-2 text-xs font-bold text-primary hover:bg-primary/20">{t('clients.duplicateRestore')}</Button>)}
+                            {archived && (<Button onClick={() => restoreArchivedClient(client.id)} disabled={isSaving} className="mt-2 w-full rounded-card bg-primary/10 py-2 text-xs font-bold text-primary hover:bg-primary/20">{t('clients.duplicateRestore')}</Button>)}
                         </div>))}
                 </ModalContent>
                 <ModalFooter>

@@ -190,7 +190,7 @@ function WalletChoiceCard({ name, balance, selected = false, readOnly = false, h
     const content = (<>
       <span className="text-sm font-bold text-neutral-900">{name}</span>
       <span dir="ltr" className="mt-1 text-xs font-semibold tabular-nums text-neutral-500">{formatMoney(balance, 'DZD')}</span>
-      {helperText && <span className="mt-1 text-[11px] font-semibold text-neutral-400">{helperText}</span>}
+      {helperText && <span className="mt-1 text-xs font-semibold text-neutral-400">{helperText}</span>}
     </>);
     const classes = [
         `flex ${readOnly ? 'min-h-[66px]' : 'min-h-[74px]'} w-full flex-col items-start justify-center rounded-button border px-3.5 py-3 text-start transition-colors`,

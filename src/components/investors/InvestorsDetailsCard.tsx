@@ -38,7 +38,7 @@ function DetailRow({ label, value, semantic = 'auto', hideWhenZero = false }: { 
     if (hideWhenZero && Math.abs(value) < 0.005)
         return null;
     return (<div className="flex min-h-10 items-center justify-between gap-3 py-1.5">
-      <span className="min-w-0 text-[13px] text-neutral-600">{label}</span>
+      <span className="min-w-0 text-sm text-neutral-600">{label}</span>
       <CurrencyAmount value={value} currency="DZD" semantic={semantic} size="md" decimals={0} className="shrink-0 font-semibold"/>
     </div>);
 }
@@ -70,7 +70,7 @@ export function InvestorsDetailsCard({ stats, capitalSnapshot, managerFeePercent
           <DetailRow label={t('investors.managerShare') as string} value={stats.managerFee} semantic="auto"/>
           {!hasProjectCosts && (<DetailRow label={t('investors.attributedProfit') as string} value={stats.totalProfitDistributed} semantic="auto"/>)}
           <button type="button" onClick={onOpenCommissionEditor} className="-mx-2 flex min-h-touch w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-button px-2 text-start transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-            <span className="text-[13px] text-neutral-600">{t('investors.managerCommissionRate')}</span>
+            <span className="text-sm text-neutral-600">{t('investors.managerCommissionRate')}</span>
             <span className="flex items-center gap-1.5">
               <span dir="ltr" className="text-sm font-bold text-primary dark:text-primary-light">
                 <bdi>{displayPercentage}</bdi>

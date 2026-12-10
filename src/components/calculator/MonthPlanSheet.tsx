@@ -53,7 +53,7 @@ function tomorrowIso() {
     return new Date(Date.now() + 7 * 86_400_000).toISOString().slice(0, 10);
 }
 
-const fieldClass = 'min-h-input w-full rounded-xl border border-border bg-surface px-3 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/40';
+const fieldClass = 'min-h-input w-full rounded-card border border-border bg-surface px-3 text-sm text-neutral-900 focus:outline-none focus:ring-2 focus:ring-primary/40';
 
 export function MonthPlanSheet({
     isOpen, onClose, context, clients, suggestedGoal, syncState,

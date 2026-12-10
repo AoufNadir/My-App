@@ -51,11 +51,11 @@ type BottomNavProps = NavSharedProps & {
     overdueCount?: number;
 };
 function AppDesktopNavComponent({ view, onSelect, labels }: NavSharedProps) {
-    const sectionLabelClass = 'px-3 pb-1 pt-2 text-[13px] font-bold text-neutral-500';
-    const triggerClass = `inline-flex h-10 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold uppercase tracking-wider transition-colors ${(SECONDARY_VIEWS as readonly string[]).includes(view)
+    const sectionLabelClass = 'px-3 pb-1 pt-2 text-sm font-bold text-neutral-500';
+    const triggerClass = `inline-flex h-10 items-center justify-center gap-2 rounded-card px-3 text-sm font-semibold uppercase tracking-wider transition-colors ${(SECONDARY_VIEWS as readonly string[]).includes(view)
         ? 'bg-primary text-white shadow-card'
         : 'text-neutral-600 hover:bg-neutral-100'}`;
-    return (<div className="hidden items-center gap-1 rounded-xl border border-border p-1 sm:flex">
+    return (<div className="hidden items-center gap-1 rounded-card border border-border p-1 sm:flex">
       <MainNavLink activeView={view} onSelect={onSelect} targetView="dashboard" colorClass="bg-neutral-700 dark:bg-neutral-200" fillWidth={false} className="px-3 py-2">{labels.dashboard}</MainNavLink>
       <MainNavLink activeView={view} onSelect={onSelect} targetView="transactions" colorClass="bg-primary" fillWidth={false} className="px-3 py-2">{labels.transactions}</MainNavLink>
       <MainNavLink activeView={view} onSelect={onSelect} targetView="dzd" colorClass="bg-secondary" fillWidth={false} className="px-3 py-2">{labels.clients}</MainNavLink>
@@ -102,7 +102,7 @@ function AppBottomNavComponent({ view, onSelect, labels, onNewOperation, onOpenS
         ? 'font-bold text-financial-asset'
         : 'font-semibold text-neutral-500 hover:text-neutral-800'}`;
     const tabIconClass = (active: boolean) => `relative flex h-[30px] w-14 items-center justify-center rounded-full transition-colors ${active ? 'bg-financial-asset-bg' : ''}`;
-    const sheetRowClass = 'flex min-h-[52px] w-full items-center gap-3 text-start text-[15px] font-semibold transition-colors hover:bg-neutral-50';
+    const sheetRowClass = 'flex min-h-[52px] w-full items-center gap-3 text-start text-base font-semibold transition-colors hover:bg-neutral-50';
     const openFromSheet = (action: () => void) => {
         setMoreOpen(false);
         action();
@@ -119,7 +119,7 @@ function AppBottomNavComponent({ view, onSelect, labels, onNewOperation, onOpenS
             <span className="max-w-full truncate">{labels.transactions}</span>
           </button>
           <div className="flex justify-center">
-            <button type="button" onClick={onNewOperation} disabled={!onNewOperation} aria-label={labels.newOperation} title={labels.newOperation} className="flex h-[52px] w-[52px] items-center justify-center rounded-2xl bg-fab-bg text-white shadow-card-hover transition-transform hover:bg-fab-bg-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+            <button type="button" onClick={onNewOperation} disabled={!onNewOperation} aria-label={labels.newOperation} title={labels.newOperation} className="flex h-[52px] w-[52px] items-center justify-center rounded-card bg-fab-bg text-white shadow-card-hover transition-transform hover:bg-fab-bg-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
               <PlusIcon className="h-6 w-6"/>
             </button>
           </div>
@@ -142,12 +142,12 @@ function AppBottomNavComponent({ view, onSelect, labels, onNewOperation, onOpenS
       <BottomSheet isOpen={moreOpen} onClose={closeMore} title={labels.more}>
         <div className="flex flex-col gap-3 px-5 pb-4 pt-3">
           {MORE_SHEET_GROUPS.map((group) => (<React.Fragment key={group.key}>
-              <p className="mt-1 text-[13px] font-bold text-neutral-500">{labels[group.key]}</p>
+              <p className="mt-1 text-sm font-bold text-neutral-500">{labels[group.key]}</p>
               <div className="flex flex-col overflow-hidden rounded-card border border-border bg-surface">
                 {group.items.map(({ view: target, label, icon: Icon, tone, hint }) => (<button key={target} type="button" onClick={() => openFromSheet(() => onSelect(target))} aria-current={view === target ? 'page' : undefined} className={`flex min-h-[60px] w-full items-center gap-3 border-b border-border px-3 py-2 text-start last:border-b-0 transition-colors hover:bg-neutral-50 active:bg-neutral-100 ${view === target ? 'bg-financial-asset-bg/40' : ''}`}>
                     <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${tone}`}><Icon className="h-[22px] w-[22px]"/></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-bold text-neutral-900">{labels[label]}</span>
+                      <span className="block text-base font-bold text-neutral-900">{labels[label]}</span>
                       <span className="block truncate text-xs text-neutral-600">{hint[lang]}</span>
                     </span>
                     <span aria-hidden="true" className="shrink-0 text-neutral-400 rtl:-scale-x-100">›</span>

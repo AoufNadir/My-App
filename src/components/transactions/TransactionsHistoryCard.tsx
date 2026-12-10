@@ -60,7 +60,7 @@ const LEGACY_FILTER_GROUP: Partial<Record<TransactionFilterMode, TransactionFilt
   client_payments: 'clients',
 };
 const refineChipClass = (active: boolean) => [
-  'inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition-colors',
+  'inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition-colors',
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
   active ? 'border-primary bg-primary/10 text-neutral-900' : 'border-border bg-surface text-neutral-700 hover:border-border-strong',
 ].join(' ');
@@ -445,7 +445,7 @@ export function TransactionsHistoryCard({
                         isActive ? 'bg-primary/10 font-semibold text-neutral-900' : 'text-neutral-700 hover:bg-neutral-100',
                       ].join(' ')}
                     >
-                      <span aria-hidden="true" className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${tone}`}>
+                      <span aria-hidden="true" className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-button ${tone}`}>
                         {icon}
                       </span>
                       <span className="min-w-0 flex-1 truncate">{label || txFilterLabels[mode]}</span>

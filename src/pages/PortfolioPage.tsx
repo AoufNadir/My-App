@@ -89,7 +89,7 @@ function AssetCard({ symbol, icon, tone, quantity, value, metrics, onEdit, editL
       <div className="flex items-start gap-3">
         <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${CARD_TONE_CLASS[tone]}`}>{icon}</span>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold text-neutral-500">{symbol}</p>
+          <p className="text-sm font-semibold text-neutral-500">{symbol}</p>
           <CurrencyAmount value={quantity} currency={symbol} semantic="plain" size="xl" decimals={2} className="mt-0.5 block"/>
           <CurrencyAmount value={value} currency="DZD" semantic="plain" size="sm" decimals={0} className="mt-0.5 block text-neutral-500"/>
         </div>
@@ -115,7 +115,7 @@ function RmbCard({ quantity, avgBuy, value, code = 'RMB' }: { quantity: number; 
       <div className="flex items-start gap-3">
         <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${CARD_TONE_CLASS.asset}`}>{isTradeCurrency(code) ? tradeCurrency(code).symbol : code}</span>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold text-neutral-500">{code === 'RMB' ? 'RMB · Alipay' : code}</p>
+          <p className="text-sm font-semibold text-neutral-500">{code === 'RMB' ? 'RMB · Alipay' : code}</p>
           <p className="mt-0.5 text-2xl font-bold tabular-nums text-neutral-900"><bdi dir="ltr">{n(quantity)} {code}</bdi></p>
           <p className="mt-0.5 text-sm tabular-nums text-neutral-500"><bdi dir="ltr">{n(value, 0)} DZD</bdi></p>
         </div>

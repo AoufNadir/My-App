@@ -36,7 +36,7 @@ function MainHeaderBarComponent({ view, setView, globalSearchTitle, handleOpenGl
         <Dropdown contentClassName="w-36" trigger={(<button type="button" className={buttonClassName} aria-label={t('auth.language')} title={t('auth.language')}>
             {languageLabels[lang]}
         </button>)}>
-            {(['fr', 'ar'] as Lang[]).map((item) => (<DropdownItem key={item} onClick={() => setLang(item)} isActive={lang === item} icon={<span className={`flex h-6 w-8 items-center justify-center rounded-md text-xs font-black ${lang === item ? 'bg-primary text-white' : 'bg-neutral-100 text-neutral-700'}`}>{languageLabels[item]}</span>}>
+            {(['fr', 'ar'] as Lang[]).map((item) => (<DropdownItem key={item} onClick={() => setLang(item)} isActive={lang === item} icon={<span className={`flex h-6 w-8 items-center justify-center rounded-button text-xs font-black ${lang === item ? 'bg-primary text-white' : 'bg-neutral-100 text-neutral-700'}`}>{languageLabels[item]}</span>}>
                 {languageNames[item]}
             </DropdownItem>))}
         </Dropdown>

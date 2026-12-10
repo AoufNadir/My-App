@@ -157,12 +157,12 @@ const Dialog = ({ isOpen, onClose, children, className, layout = 'auto' }: Dialo
     } as const;
     return inBody(<div onClick={() => onClose()} className={`anim-backdrop-in fixed inset-0 bg-overlay z-50 ${renderAsSheet ? 'flex items-end justify-center' : 'grid place-items-center p-2 sm:p-4'}`}>
       <DialogTitleContext.Provider value={titleId}>
-        {renderAsSheet ? (<div {...panelProps} className={`anim-sheet-in relative flex max-h-[95dvh] w-full max-w-full flex-col overflow-hidden rounded-t-2xl bg-surface pb-[env(safe-area-inset-bottom)] text-neutral-900 shadow-dialog outline-none touch-pan-y ${className || ''}`}>
+        {renderAsSheet ? (<div {...panelProps} className={`anim-sheet-in relative flex max-h-[95dvh] w-full max-w-full flex-col overflow-hidden rounded-t-card bg-surface pb-[env(safe-area-inset-bottom)] text-neutral-900 shadow-dialog outline-none touch-pan-y ${className || ''}`}>
             <div ref={handleRef} className="flex shrink-0 cursor-grab touch-none items-center justify-center pb-1.5 pt-2 active:cursor-grabbing" aria-hidden="true">
               <span className="block h-1.5 w-10 rounded-full bg-neutral-300"/>
             </div>
             <div className="flex-1 overflow-y-auto">{children}</div>
-          </div>) : (<div {...panelProps} className={`anim-dialog-center-in relative max-h-[95dvh] w-full max-w-full overflow-y-auto rounded-2xl bg-surface text-neutral-900 shadow-dialog outline-none ${className || ''}`}>
+          </div>) : (<div {...panelProps} className={`anim-dialog-center-in relative max-h-[95dvh] w-full max-w-full overflow-y-auto rounded-card bg-surface text-neutral-900 shadow-dialog outline-none ${className || ''}`}>
             {children}
           </div>)}
       </DialogTitleContext.Provider>
@@ -193,6 +193,6 @@ DialogTitle.displayName = 'DialogTitle';
 /** Same actions row in every window: Cancel first, main action last, side by side; stays visible while scrolling. */
 const DialogFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (<div ref={ref} className={`sticky bottom-0 z-20 flex items-center gap-2 border-t border-border bg-surface/95 px-4 py-3 backdrop-blur sm:px-5 [&>*]:flex-1 ${className ?? ''}`} {...props}/>));
 DialogFooter.displayName = 'DialogFooter';
-const DialogDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(({ className, ...props }, ref) => (<p ref={ref} className={`text-[13px] text-neutral-500 ${className ?? ''}`} {...props}/>));
+const DialogDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(({ className, ...props }, ref) => (<p ref={ref} className={`text-sm text-neutral-500 ${className ?? ''}`} {...props}/>));
 DialogDescription.displayName = 'DialogDescription';
 export { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription };

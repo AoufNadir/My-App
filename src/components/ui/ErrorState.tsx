@@ -13,7 +13,7 @@ const AlertIcon = () => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24
 export const ErrorState: React.FC<ErrorStateProps> = ({ title, message, onRetry, className = '', }) => {
     const { t } = useLanguage();
     return (<div role="alert" className={`flex min-h-[160px] flex-col items-center justify-center px-4 py-8 text-center ${className}`}>
-    <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-danger-bg text-danger">
+    <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-card bg-danger-bg text-danger">
       <AlertIcon />
     </div>
     <h3 className="text-base font-semibold text-neutral-700">{title ?? t('common.errorTitle')}</h3>

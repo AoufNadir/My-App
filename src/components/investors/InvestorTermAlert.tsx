@@ -64,7 +64,7 @@ export function InvestorTermBadge({ term }: { term: InvestorTerm }) {
     const label = term.state === 'upcoming'
         ? fillTemplate(t('investorTerms.badgeIn') as string, { days: fillTemplate(t(investorTermDaysKey(term.daysLeft)) as string, { count: <Figure>{term.daysLeft}</Figure> }) })
         : t(term.state === 'due' ? 'investorTerms.badgeToday' : 'investorTerms.badgeOverdue') as string;
-    return (<span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none ${tone}`}>
+    return (<span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-bold leading-none ${tone}`}>
       <CalendarIcon aria-hidden="true" className="h-3 w-3"/>
       {label}
     </span>);

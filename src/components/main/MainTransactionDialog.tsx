@@ -504,7 +504,7 @@ export function MainTransactionDialog({ transactions, clientTransactionsDzd, pro
         <button type="button" onClick={onClick} className="flex min-h-touch w-full items-center gap-3 rounded-button px-2 py-2.5 text-start transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-financial-asset-bg text-financial-asset">{icon}</span>
             <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-bold text-neutral-900">{title}</span>
+                <span className="block text-base font-bold text-neutral-900">{title}</span>
                 <span className="block text-xs text-neutral-500">{detail}</span>
             </span>
             <ChevronRightIcon aria-hidden="true" className="h-5 w-5 shrink-0 text-neutral-400 rtl:-scale-x-100"/>
@@ -563,11 +563,11 @@ export function MainTransactionDialog({ transactions, clientTransactionsDzd, pro
                         <FormCard>
                             <dl className="grid grid-cols-2 gap-2">
                                 <div className="min-w-0 rounded-button bg-surface-muted px-3 py-2">
-                                    <dt className="truncate text-[11px] font-semibold text-neutral-500">{t('common.balance')}</dt>
+                                    <dt className="truncate text-xs font-semibold text-neutral-500">{t('common.balance')}</dt>
                                     <dd className="mt-0.5 text-sm font-bold tabular-nums text-neutral-900"><span dir="ltr">{activeStats.available.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {activeCurrency}</span></dd>
                                 </div>
                                 <div className="min-w-0 rounded-button bg-surface-muted px-3 py-2">
-                                    <dt className="truncate text-[11px] font-semibold text-neutral-500">{t('portfolio.currentPam')}</dt>
+                                    <dt className="truncate text-xs font-semibold text-neutral-500">{t('portfolio.currentPam')}</dt>
                                     <dd className="mt-0.5 text-sm font-bold tabular-nums text-neutral-900"><span dir="ltr">{activeStats.avgBuy.toFixed(2)} {t('common.dinar')}</span></dd>
                                 </div>
                             </dl>

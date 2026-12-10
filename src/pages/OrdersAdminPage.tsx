@@ -79,7 +79,7 @@ function formatDzd(value: number): string {
     return `${Math.round(value || 0).toLocaleString('fr-FR')} DZD`;
 }
 
-const fieldClass = 'h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-neutral-900 focus:border-primary focus:ring-2 focus:ring-primary';
+const fieldClass = 'h-10 w-full rounded-card border border-border bg-surface px-3 text-sm text-neutral-900 focus:border-primary focus:ring-2 focus:ring-primary';
 
 type Strings = {
     title: string; subtitle: string; notConfiguredTitle: string; notConfigured: string;
@@ -288,7 +288,7 @@ const OrderRow: React.FC<OrderRowProps> = ({ order, clientLabel, strings, lang, 
                         navigator.clipboard?.writeText(order.deliveryAddress);
                         setAlert(`✅ ${strings.addressCopied}`);
                     }}
-                    className="block w-full truncate rounded-lg border border-border bg-app-bg px-2.5 py-1.5 text-start text-xs text-neutral-600 hover:border-primary/40"
+                    className="block w-full truncate rounded-card border border-border bg-app-bg px-2.5 py-1.5 text-start text-xs text-neutral-600 hover:border-primary/40"
                     title={order.deliveryAddress}
                 >
                     <span className="font-medium text-neutral-500">
@@ -363,17 +363,17 @@ export function OrdersAdminPage({
         };
     }, [data.orders, pendingUsers.length]);
 
-    const cardClass = 'rounded-xl border border-border bg-surface p-4 shadow-card';
+    const cardClass = 'rounded-card border border-border bg-surface p-4 shadow-card';
 
     if (!data.configured) {
         return (
             <div className="py-4">
-                <div className="rounded-xl border border-warning/30 bg-warning-bg p-4 text-warning">
+                <div className="rounded-card border border-warning/30 bg-warning-bg p-4 text-warning">
                     <h2 className="mb-1 text-base font-bold">{strings.notConfiguredTitle}</h2>
                     <p className="text-sm leading-relaxed">{strings.notConfigured}</p>
                     <p className="mt-3 text-xs font-medium">{strings.yourUidLabel}</p>
                     <div className="mt-1 flex items-center gap-2">
-                        <code className="block flex-1 select-all overflow-x-auto rounded-lg border border-border bg-surface px-3 py-2 text-xs text-neutral-700">{user.uid}</code>
+                        <code className="block flex-1 select-all overflow-x-auto rounded-card border border-border bg-surface px-3 py-2 text-xs text-neutral-700">{user.uid}</code>
                         <Button
                             variant="outline"
                             size="sm"

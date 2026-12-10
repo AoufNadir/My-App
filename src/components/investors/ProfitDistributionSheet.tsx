@@ -213,7 +213,7 @@ export function ProfitDistributionSheet({ isOpen, onClose, investors, suggestedT
                                     <div className="min-w-0">
                                         <div className="flex min-w-0 items-center gap-1.5">
                                             <p className="truncate text-sm font-semibold text-neutral-900">{inv.name}</p>
-                                            {inv.isManager && <span className="shrink-0 rounded-full bg-financial-debt-bg px-1.5 py-0.5 text-[11px] font-bold leading-none text-financial-debt">{t('investors.manager')}</span>}
+                                            {inv.isManager && <span className="shrink-0 rounded-full bg-financial-debt-bg px-1.5 py-0.5 text-xs font-bold leading-none text-financial-debt">{t('investors.manager')}</span>}
                                         </div>
                                         <p className={`mt-0.5 text-xs ${exceedsAvailable ? 'font-semibold text-financial-loss' : 'text-neutral-500'}`}>
                                             {t('profitDistribution.available')} : <span dir="ltr">{availableProfit.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} DZD</span>

@@ -132,7 +132,7 @@ function AdjustmentAssetDropdown({ value, options, onChange, t }: {
             <span>{assetOptionLabel(selected, t)}</span>
             <ArrowDownIcon className={`h-4 w-4 text-neutral-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}/>
         </button>
-        {isOpen && (<div className="absolute z-40 mt-2 w-full overflow-hidden rounded-xl border border-border bg-surface shadow-dialog">
+        {isOpen && (<div className="absolute z-40 mt-2 w-full overflow-hidden rounded-card border border-border bg-surface shadow-dialog">
             <div role="listbox" aria-label={getDisplayLabel(t, 'transactions.assetType', "Type d'Actif")} className="py-1">
                 {options.map((option) => {
             const isSelected = option.value === value;

@@ -263,7 +263,7 @@ export function ClientDeliveries({ clientId, clientName, phone, docs, saleIds, o
             {[[w.sold, state.committed], [w.delivered, state.delivered], [w.left, state.remaining]].map(([label, value], i) => (<div key={i} className={`rounded-button px-1 py-2 ${i === 2 && (value as number) > 0 ? 'bg-financial-debt-bg' : 'bg-surface-muted'}`}>
                 <p className="text-xs font-semibold text-neutral-500">{label as string}</p>
                 <p className={`mt-0.5 text-sm font-bold tabular-nums ${i === 2 && (value as number) > 0 ? 'text-financial-debt' : 'text-neutral-900'}`}><bdi dir="ltr">{formatNumber(value as number, { min: 2, max: 2 })}</bdi></p>
-                <p className="text-[11px] font-semibold text-neutral-500">{state.currency}</p>
+                <p className="text-xs font-semibold text-neutral-500">{state.currency}</p>
               </div>))}
           </div>
           {state.remaining > 0 && oldOpen ? null : state.remaining > 0

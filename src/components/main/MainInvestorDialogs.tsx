@@ -48,7 +48,7 @@ export function MainInvestorDialogs({ isInvestorModalOpen, setIsInvestorModalOpe
                                             key={opt.v}
                                             type="button"
                                             onClick={() => setInvestorInitialCapitalSource(opt.v)}
-                                            className={`rounded-xl border px-2 py-2 text-xs font-semibold transition-colors ${investorInitialCapitalSource === opt.v ? 'border-primary bg-primary/10 text-primary' : 'border-border text-neutral-500'}`}
+                                            className={`rounded-card border px-2 py-2 text-xs font-semibold transition-colors ${investorInitialCapitalSource === opt.v ? 'border-primary bg-primary/10 text-primary' : 'border-border text-neutral-500'}`}
                                         >
                                             {opt.label}
                                         </button>
@@ -67,7 +67,7 @@ export function MainInvestorDialogs({ isInvestorModalOpen, setIsInvestorModalOpe
                             <Input value={investorNotes} onChange={e => setInvestorNotes(e.target.value)} className="mt-1" placeholder={t('investorDialog.notesPlaceholder')}/>
                         </div>
 
-                        <label htmlFor="isManager" className="mt-2 flex min-h-touch cursor-pointer items-center gap-3 rounded-xl bg-surface-muted p-3 transition-colors hover:bg-neutral-100">
+                        <label htmlFor="isManager" className="mt-2 flex min-h-touch cursor-pointer items-center gap-3 rounded-card bg-surface-muted p-3 transition-colors hover:bg-neutral-100">
                             <input type="checkbox" id="isManager" checked={isManager} onChange={e => setIsManager(e.target.checked)} className="h-5 w-5 rounded accent-primary"/>
                             <span className="text-sm font-medium select-none">
                                 <span>{t('investorDialog.managerFlag')}</span>
@@ -266,10 +266,10 @@ export function MainInvestorDialogs({ isInvestorModalOpen, setIsInvestorModalOpe
                     <ModalContent className="px-4 py-4 sm:px-5 space-y-3">
                         <MoneyField label={t('investorDialog.amountToReinvest') as string} value={reinvestInput} onChange={setReinvestInput} currency="DZD" placeholder="0.00" hint={<>{t('investorDialog.available')}: <span dir="ltr">{formatMoney(availableProfit, 'DZD')}</span></>} error={validAmount && exceedsAvailable ? errorMsg : undefined}/>
                         <div className="grid grid-cols-2 gap-2">
-                            <button type="button" onClick={() => setReinvestInput(availableProfit.toFixed(2))} className="min-h-touch rounded-lg bg-primary/10 px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/15">
+                            <button type="button" onClick={() => setReinvestInput(availableProfit.toFixed(2))} className="min-h-touch rounded-card bg-primary/10 px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/15">
                                 {t('investorDialog.reinvestAll')}
                             </button>
-                            <button type="button" onClick={() => setReinvestInput((availableProfit / 2).toFixed(2))} className="min-h-touch rounded-lg bg-neutral-100 px-3 py-2 text-sm font-semibold text-neutral-700 transition-colors hover:bg-neutral-200">
+                            <button type="button" onClick={() => setReinvestInput((availableProfit / 2).toFixed(2))} className="min-h-touch rounded-card bg-neutral-100 px-3 py-2 text-sm font-semibold text-neutral-700 transition-colors hover:bg-neutral-200">
                                 {t('investorDialog.half')}
                             </button>
                         </div>

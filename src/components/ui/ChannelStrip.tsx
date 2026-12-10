@@ -50,10 +50,10 @@ export function ChannelStrip({ summary, operation, amountLabel, clientName, usua
         name: isolate(summary.wallet ? cashAccount(summary.wallet).name : ''),
     });
     return (<div data-channel={summary.kind} data-channel-tone={CHANNEL_TONE[summary.kind]} className="space-y-1.5">
-      <div className={`flex items-start gap-2 rounded-xl border px-3 py-2 ${style.box}`}>
+      <div className={`flex items-start gap-2 rounded-card border px-3 py-2 ${style.box}`}>
         <span className="mt-px">{style.icon}</span>
         <p className="min-w-0 text-xs font-bold leading-snug">
-          <span className="block text-[11px] font-semibold uppercase tracking-wide opacity-80">{t('channelStrip.title') as string}</span>
+          <span className="block text-xs font-semibold uppercase tracking-wide opacity-80">{t('channelStrip.title') as string}</span>
           <span dir="auto">{sentence}</span>
         </p>
       </div>

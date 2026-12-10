@@ -32,7 +32,7 @@ export function MainNavLink({ activeView, targetView, colorClass, onSelect, clas
         event.currentTarget.blur();
         onSelect(targetView);
     };
-    return (<button type="button" onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} onClick={handleClick} className={`${fillWidth ? 'flex-1 py-2.5 px-4' : 'flex-none'} inline-flex items-center justify-center text-center font-semibold tracking-wider uppercase rounded-lg transition-colors text-sm ${activeView === targetView ? `${colorClass} text-white shadow-md` : 'text-neutral-600 hover:bg-neutral-100'} ${className}`}>
+    return (<button type="button" onPointerDown={handlePointerDown} onPointerUp={handlePointerUp} onClick={handleClick} className={`${fillWidth ? 'flex-1 py-2.5 px-4' : 'flex-none'} inline-flex items-center justify-center text-center font-semibold tracking-wider uppercase rounded-card transition-colors text-sm ${activeView === targetView ? `${colorClass} text-white shadow-md` : 'text-neutral-600 hover:bg-neutral-100'} ${className}`}>
             {children}
         </button>);
 }

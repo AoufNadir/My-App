@@ -26,7 +26,7 @@ export function EurFundedCostImpactCard({ transactions }: { transactions: Tx[] }
       </p>
       <dl className="mt-2 divide-y divide-border">
         {rows.map((row) => (<div key={row.label} className="flex items-baseline justify-between gap-3 py-2">
-            <dt className="min-w-0 text-[13px] text-neutral-600">{row.label}</dt>
+            <dt className="min-w-0 text-sm text-neutral-600">{row.label}</dt>
             <dd className="shrink-0">{row.value}</dd>
           </div>))}
       </dl>

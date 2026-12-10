@@ -116,7 +116,7 @@ export function SmartPricePanel({
     // Nothing is filled by itself; the price stays typed by hand if preferred. Below them, only short warnings.
     if (!smartPricing || !quote) return null;
     if (smartPricing.pam <= 0) {
-        return <p className="rounded-xl bg-warning-bg px-3 py-2 text-xs font-semibold text-warning">{t('smartPricing.noPam')}</p>;
+        return <p className="rounded-card bg-warning-bg px-3 py-2 text-xs font-semibold text-warning">{t('smartPricing.noPam')}</p>;
     }
     const importantReasons = quote.reasonCodes.filter((reason) => IMPORTANT_REASONS.has(reason));
     const corridor = [
@@ -136,9 +136,9 @@ export function SmartPricePanel({
     const underBy = price > 0 && price < target - 0.001 ? target - price : 0;
     return (
         <div className="space-y-2">
-            <div className="rounded-xl bg-surface-muted px-3 py-2 text-xs leading-5" data-testid="price-guide">
+            <div className="rounded-card bg-surface-muted px-3 py-2 text-xs leading-5" data-testid="price-guide">
                 <p className="font-semibold text-neutral-800">
-                    <span className={`me-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${SEGMENT_CLS[quote.pricedAs]}`}>{w.segment[quote.pricedAs]}</span>
+                    <span className={`me-1 rounded-full px-1.5 py-0.5 text-xs font-bold ${SEGMENT_CLS[quote.pricedAs]}`}>{w.segment[quote.pricedAs]}</span>
                     {w.pay[payKey] ?? ''} → {w.suggested} <bdi dir="ltr" className="font-black">{fmtPrice(target)}</bdi>
                 </p>
                 {gain !== null && (<p className={gain < 0 ? 'font-semibold text-financial-loss' : 'text-neutral-600'}>
@@ -151,9 +151,9 @@ export function SmartPricePanel({
                     const selected = item.source === selectedSource;
                     return (
                         <button key={item.source} type="button" aria-pressed={selected} onClick={() => onApplyPrice(item.price, item.source)}
-                            className={`min-h-touch rounded-xl border px-1 py-1.5 text-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40 ${selected ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-neutral-700 hover:bg-neutral-50'}`}>
-                            <span className={`block text-[11px] font-semibold ${selected ? 'text-white/80' : 'text-neutral-400'}`}>{item.label}</span>
-                            <span dir="ltr" className="block text-[15px] font-black tabular-nums">{fmtPrice(item.price)}</span>
+                            className={`min-h-touch rounded-card border px-1 py-1.5 text-center transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40 ${selected ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-neutral-700 hover:bg-neutral-50'}`}>
+                            <span className={`block text-xs font-semibold ${selected ? 'text-white/80' : 'text-neutral-400'}`}>{item.label}</span>
+                            <span dir="ltr" className="block text-base font-black tabular-nums">{fmtPrice(item.price)}</span>
                         </button>
                     );
                 })}

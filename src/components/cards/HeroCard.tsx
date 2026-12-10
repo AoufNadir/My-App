@@ -36,7 +36,7 @@ function HeroCard({ label, value, currency = 'DZD', decimals = 0, semantic = 'pl
             .join(' ')}>
       {top}
       <div className="min-w-0">
-        <p id={labelId} className="text-[13px] font-semibold text-neutral-500">{label}</p>
+        <p id={labelId} className="text-sm font-semibold text-neutral-500">{label}</p>
         <div className="mt-1">
           <CurrencyAmount value={value} currency={currency} semantic={semantic} size="hero" decimals={decimals} showSign={showSign}/>
         </div>
@@ -44,7 +44,7 @@ function HeroCard({ label, value, currency = 'DZD', decimals = 0, semantic = 'pl
       </div>
       {secondary && (<div className="flex items-start justify-between gap-3 border-t border-border pt-3">
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold text-neutral-700">{secondary.label}</p>
+            <p className="text-sm font-semibold text-neutral-700">{secondary.label}</p>
             {secondary.hint && <p className="mt-0.5 text-xs text-neutral-500">{secondary.hint}</p>}
           </div>
           <CurrencyAmount value={secondary.value} currency={secondary.currency === undefined ? currency : secondary.currency} semantic={secondary.semantic ?? 'auto'} size="lg" decimals={secondary.decimals ?? decimals} className="shrink-0"/>

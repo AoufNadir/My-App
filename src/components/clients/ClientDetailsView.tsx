@@ -119,7 +119,7 @@ function ContactRow({ label, value, copiedValue, onCopy, isPhone, isAddress }: C
     return (<div className="flex min-h-14 items-center justify-between gap-3 border-t border-border px-4 py-3 first:border-t-0">
       <div className="min-w-0 flex-1">
         <p className="text-xs font-semibold text-neutral-500">{label}</p>
-        <p dir="ltr" className={`mt-0.5 leading-snug text-neutral-900 select-all rtl:text-end ${isAddress ? 'break-all font-mono text-[13px] font-medium' : 'truncate text-[15px] font-semibold'}`}>{value}</p>
+        <p dir="ltr" className={`mt-0.5 leading-snug text-neutral-900 select-all rtl:text-end ${isAddress ? 'break-all font-mono text-sm font-medium' : 'truncate text-base font-semibold'}`}>{value}</p>
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {isPhone && (<button type="button" onClick={() => openWhatsAppMessenger(value)} className="flex h-touch w-touch items-center justify-center rounded-button bg-[#25D366]/10 text-[#25D366] transition-colors hover:bg-[#25D366]/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" aria-label="WhatsApp" title="WhatsApp">
@@ -452,7 +452,7 @@ export function ClientDetailsView({ selectedClientId, selectedClient, selectedCl
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-[13px] font-semibold text-neutral-500">{t('common.balance')}</p>
+              <p className="text-sm font-semibold text-neutral-500">{t('common.balance')}</p>
               <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${statusPillClass}`}>{balanceStatusLabel}</span>
             </div>
             <CurrencyAmount value={selectedClientBalance} currency="DZD" semantic="plain" size="hero" decimals={0} className={`mt-0.5 block ${balanceStatusColor}`}/>

@@ -59,7 +59,7 @@ export const InvestorPerformanceChart: React.FC<InvestorPerformanceChartProps> =
     const CustomTooltip = ({ active, payload, label }: any) => {
         if (active && payload && payload.length) {
             const value = Number(payload[0].value || 0);
-            return (<div className="rounded-lg border border-border bg-surface p-3 shadow-card">
+            return (<div className="rounded-card border border-border bg-surface p-3 shadow-card">
                 <p className="mb-1 text-xs font-medium text-neutral-500">{t('common.date')}: <span dir="ltr">{label}</span></p>
                 <CurrencyAmount value={value} currency="DZD" semantic="plain" size="md" decimals={2}/>
                 <p className="mt-1 text-xs font-semibold text-neutral-500">{t('investorDashboard.totalValue')}</p>

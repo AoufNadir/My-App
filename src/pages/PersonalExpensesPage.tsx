@@ -363,7 +363,7 @@ export function PersonalExpensesPage({
                                 amountClassName="text-financial-debt"
                                 fallbackLabel={t('personalExpenses.personalAdvance') as string}
                                 iconTone="warning"
-                                badge={<span className="rounded-full bg-financial-debt-bg px-1.5 py-0.5 text-[11px] font-bold leading-none text-financial-debt">{t('personalExpenses.advance')}</span>}
+                                badge={<span className="rounded-full bg-financial-debt-bg px-1.5 py-0.5 text-xs font-bold leading-none text-financial-debt">{t('personalExpenses.advance')}</span>}
                                 action={onOpenReconcile && (
                                     <Button type="button" size="sm" onClick={() => onOpenReconcile(tx)} className="shrink-0 whitespace-nowrap px-3">
                                         <RefreshCwIcon className="h-3.5 w-3.5" />
@@ -452,7 +452,7 @@ export function PersonalExpensesPage({
                                         amountSemantic={displayAmount > 0 ? 'auto' : 'plain'}
                                         iconTone="neutral"
                                         fallbackLabel={t('personalExpenses.personalExpense') as string}
-                                        badge={isSettled ? <span className="rounded-full bg-financial-profit-bg px-1.5 py-0.5 text-[11px] font-bold leading-none text-financial-profit">{t('personalExpenses.settled')}</span> : undefined}
+                                        badge={isSettled ? <span className="rounded-full bg-financial-profit-bg px-1.5 py-0.5 text-xs font-bold leading-none text-financial-profit">{t('personalExpenses.settled')}</span> : undefined}
                                         caption={isSettled && advanceAmount > displayAmount ? (
                                             <span className="inline-flex flex-wrap items-center gap-1">
                                                 {t('personalExpenses.fromAdvance')}

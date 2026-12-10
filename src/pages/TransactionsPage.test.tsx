@@ -71,7 +71,7 @@ function renderPage(state: PageState, lang: 'fr' | 'ar', data = { transactions, 
       </LanguageProvider>);
 }
 
-const ROW_AMOUNT = /text-\[15px\] font-semibold leading-snug tabular-nums[^"]*">([^<]*)</g;
+const ROW_AMOUNT = /text-base font-semibold leading-snug tabular-nums[^"]*">([^<]*)</g;
 const ROW_TIME = /<p class="min-w-0 truncate text-xs leading-snug text-neutral-500">(\d{2}:\d{2})<\/p>/g;
 /** The listed operations, in order: time and amount of each row. */
 function listedRows(html: string): string[] {

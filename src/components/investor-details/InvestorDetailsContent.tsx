@@ -163,7 +163,7 @@ export function InvestorDetailsContent({ investor, capitalSnapshot, managerProfi
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <p className="text-[13px] font-semibold text-neutral-500">{primaryCapitalLabel}</p>
+              <p className="text-sm font-semibold text-neutral-500">{primaryCapitalLabel}</p>
               <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${statusPill.className}`}>{statusPill.label}</span>
             </div>
             <CurrencyAmount value={primaryCapitalValue} currency="DZD" semantic="plain" size="hero" decimals={0} className="mt-0.5 block"/>
@@ -173,13 +173,13 @@ export function InvestorDetailsContent({ investor, capitalSnapshot, managerProfi
         </div>
         {isManager && (<div data-testid="owned-today" className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
             <span className="min-w-0">
-              <span className="block text-[13px] font-semibold text-neutral-700">{t('investors.ownedToday')}</span>
+              <span className="block text-sm font-semibold text-neutral-700">{t('investors.ownedToday')}</span>
               <span className="block text-xs text-neutral-500">{t('investors.ownedTodayHint')}</span>
             </span>
             <CurrencyAmount value={ownedToday} currency="DZD" semantic="plain" size="lg" decimals={0} className="shrink-0"/>
           </div>)}
         {!isManager && (<div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
-            <p className={`text-[13px] font-semibold ${requiresRegularization ? 'text-financial-loss' : 'text-neutral-700'}`}>{availableLine.label}</p>
+            <p className={`text-sm font-semibold ${requiresRegularization ? 'text-financial-loss' : 'text-neutral-700'}`}>{availableLine.label}</p>
             <CurrencyAmount value={availableLine.value} currency="DZD" semantic={availableLine.semantic ?? 'auto'} size="lg" decimals={0} className="shrink-0"/>
           </div>)}
       </section>

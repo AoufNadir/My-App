@@ -10,7 +10,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 
 function Metric({ label, value, semantic = 'auto' }: { label: string; value: number; semantic?: 'auto' | 'plain' }) {
     return (
-        <div className="min-w-0 rounded-xl border border-border bg-surface-muted px-3 py-3">
+        <div className="min-w-0 rounded-card border border-border bg-surface-muted px-3 py-3">
             <p className="mb-2 truncate text-xs font-semibold text-neutral-500">{label}</p>
             <div>
                 <CurrencyAmount value={value} currency="DZD" semantic={semantic} size="lg" decimals={0} />

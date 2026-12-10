@@ -125,7 +125,7 @@ export function MainClientSummaryDialog({ summaryClient, setSummaryClient, t, cl
               <ReportLanguagePicker value={reportLang} onChange={setReportLang}/>
               <ReportPreview label={t('clients.activityReportPreview') as string}>
                 {previewUrl
-                    ? (<img src={previewUrl} alt={shareTitle} className="mx-auto block w-full max-w-[420px] rounded-md bg-white shadow-card"/>)
+                    ? (<img src={previewUrl} alt={shareTitle} className="mx-auto block w-full max-w-[420px] rounded-button bg-white shadow-card"/>)
                     : (<p role="status" className="py-12 text-center text-sm text-neutral-500">{t('clientSummary.preparing')}</p>)}
               </ReportPreview>
             </div>

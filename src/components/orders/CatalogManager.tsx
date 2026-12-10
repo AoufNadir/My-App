@@ -22,7 +22,7 @@ type CatalogManagerProps = {
     setAlert: (message: string) => void;
 };
 
-const fieldClass = 'h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-neutral-900 focus:border-primary focus:ring-2 focus:ring-primary';
+const fieldClass = 'h-10 w-full rounded-card border border-border bg-surface px-3 text-sm text-neutral-900 focus:border-primary focus:ring-2 focus:ring-primary';
 
 type Strings = {
     seedHint: string; seedCatalog: string; seedOk: string; error: string;
@@ -133,7 +133,7 @@ const CurrencyCard: React.FC<CurrencyCardProps> = ({ currency, tiers, s, handler
     };
 
     return (
-        <div className="rounded-lg border border-border p-3 space-y-3">
+        <div className="rounded-card border border-border p-3 space-y-3">
             <div className="flex items-center justify-between gap-2">
                 <div>
                     <span className="font-semibold text-neutral-900">{currency.label}</span>
@@ -358,7 +358,7 @@ export function CatalogManager({ lang, currencies, pricingTiers, paymentMethods,
     return (
         <div className="space-y-5">
             {currencies.length === 0 && (
-                <div className="space-y-2 rounded-lg border border-warning/30 bg-warning-bg p-3">
+                <div className="space-y-2 rounded-card border border-warning/30 bg-warning-bg p-3">
                     <p className="text-sm text-warning">{s.seedHint}</p>
                     <Button variant="primary" size="sm" loading={seeding} onClick={handleSeed}>{s.seedCatalog}</Button>
                 </div>

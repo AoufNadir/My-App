@@ -73,7 +73,7 @@ export function InvestorReportDialog({ onClose, investorId, investorName, prepar
     return (<Modal isOpen onClose={onClose} className="max-w-lg bg-surface">
       <ModalHeader onClose={onClose}>
         <ModalTitle className="text-base sm:text-lg">{t('investors.reportTitle')}</ModalTitle>
-        <p className="truncate text-[13px] text-neutral-500">{investorName}</p>
+        <p className="truncate text-sm text-neutral-500">{investorName}</p>
       </ModalHeader>
       <ModalContent className="flex flex-col gap-4 px-4 py-4 sm:px-5">
         <ReportRangePicker now={now} idPrefix="investor-report" start={range.start} end={range.end} onChange={choose} onThisMonth={() => choose(firstOfMonth, today)} onThisYear={() => choose(`${new Date(now).getFullYear()}-01-01`, today)} onAllHistory={() => choose('', '')} error={dateError}/>

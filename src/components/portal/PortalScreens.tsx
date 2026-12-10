@@ -20,7 +20,7 @@ function PortalShell({ title, message, tone, uid }: { title: string; message: st
         <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-app-bg text-neutral-900">
             <div className="w-full max-w-sm space-y-6 text-center">
                 <div className="flex justify-center">
-                    <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface shadow-card">
+                    <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-card border border-border bg-surface shadow-card">
                         <img src="/logo.png" alt="Pro Digital" className="h-full w-full object-cover" />
                     </div>
                 </div>
@@ -33,12 +33,12 @@ function PortalShell({ title, message, tone, uid }: { title: string; message: st
                         <p className="text-xs font-medium text-neutral-400">
                             {lang === 'ar' ? 'معرّف هذا الحساب (UID):' : 'Identifiant de ce compte (UID) :'}
                         </p>
-                        <code className="block select-all overflow-x-auto rounded-lg border border-border bg-surface px-3 py-2 text-xs text-neutral-600">
+                        <code className="block select-all overflow-x-auto rounded-card border border-border bg-surface px-3 py-2 text-xs text-neutral-600">
                             {uid}
                         </code>
                     </div>
                 )}
-                <Button variant="outline" onClick={() => signOut(auth)} className="h-12 w-full rounded-lg text-sm">
+                <Button variant="outline" onClick={() => signOut(auth)} className="h-12 w-full rounded-card text-sm">
                     {lang === 'ar' ? 'تسجيل الخروج' : 'Se déconnecter'}
                 </Button>
             </div>

@@ -38,7 +38,7 @@ function FilterChips({ chips, activeIds, onToggle, label, className = '' }: Filt
       {chips.map((chip) => {
             const active = activeIds.includes(chip.id);
             return (<button key={chip.id} type="button" aria-pressed={active} onClick={() => onToggle(chip.id)} className={[
-                    'relative inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[13px] font-semibold transition-colors',
+                    'relative inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-sm font-semibold transition-colors',
                     "before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']",
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1',
                     active

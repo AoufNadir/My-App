@@ -63,7 +63,7 @@ export function CashAccountsSettings({ userDocRef }: { userDocRef: UserDocRefLik
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className={`truncate text-sm font-bold ${isHidden ? 'text-neutral-500' : 'text-neutral-900'}`}>{account.id === 'Caisse' ? (lang === 'ar' ? 'الصندوق' : 'Caisse') : account.name}</span>
-                    {isHidden && <span className="shrink-0 rounded-full bg-neutral-200 px-2 py-0.5 text-[10px] font-semibold text-neutral-600">{w.hiddenLabel}</span>}
+                    {isHidden && <span className="shrink-0 rounded-full bg-neutral-200 px-2 py-0.5 text-xs font-semibold text-neutral-600">{w.hiddenLabel}</span>}
                   </div>
                   <span className="block text-xs text-neutral-500">{account.custom ? w.kinds[account.kind] : w.builtIn}{accountUsage.ready ? ` · ${money(usage.balance)}` : ''}</span>
                 </div>
@@ -76,7 +76,7 @@ export function CashAccountsSettings({ userDocRef }: { userDocRef: UserDocRefLik
                   <button type="button" onClick={() => setRemoving(null)} className="h-8 rounded-full px-3 text-xs font-semibold text-neutral-600">{w.cancel}</button>
                   <button type="button" disabled={saving} onClick={() => removeAccount(account.id)} className="h-8 rounded-full bg-financial-loss px-3 text-xs font-bold text-white disabled:opacity-60">{w.confirmRemove}</button>
                 </div>)}
-              {note && <p className="mt-1.5 ps-12 text-[11px] leading-4 text-neutral-500">{note}</p>}
+              {note && <p className="mt-1.5 ps-12 text-xs leading-4 text-neutral-500">{note}</p>}
             </li>);
         })}
       </ul>
@@ -90,7 +90,7 @@ export function CashAccountsSettings({ userDocRef }: { userDocRef: UserDocRefLik
             <div className="mt-1 grid grid-cols-3 gap-2">
               {(['cash', 'bank', 'mobile'] as const).map((option) => {
                 const KindIcon = KIND_ICON[option];
-                return (<button key={option} type="button" aria-pressed={kind === option} onClick={() => setKind(option)} className={`flex flex-col items-center justify-center gap-1 rounded-button border whitespace-nowrap px-1 py-2 text-[11px] font-semibold leading-tight ${kind === option ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-surface text-neutral-600'}`}><KindIcon className="h-4 w-4"/>{w.kinds[option]}</button>);
+                return (<button key={option} type="button" aria-pressed={kind === option} onClick={() => setKind(option)} className={`flex flex-col items-center justify-center gap-1 rounded-button border whitespace-nowrap px-1 py-2 text-xs font-semibold leading-tight ${kind === option ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-surface text-neutral-600'}`}><KindIcon className="h-4 w-4"/>{w.kinds[option]}</button>);
               })}
             </div>
           </div>

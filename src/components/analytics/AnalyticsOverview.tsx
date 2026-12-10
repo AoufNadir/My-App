@@ -75,9 +75,9 @@ function cellClass(profit: number, maxProfit: number): string {
 /** Days of the month (weeks as rows), months of the year, or years: the same cells, the one we are in ringed. */
 function ProfitCalendar({ series, kind, year, month, shortMonth, weekdays }: { series: ProfitSeries; kind: AnalyticsPeriodKind; year: number; month: number; shortMonth: (index: number) => string; weekdays: ReadonlyArray<string> }) {
     const maxProfit = Math.max(...series.buckets.map((bucket) => bucket.profit).filter((value) => value > 0), 1);
-    const cell = (key: string | number, label: string, bucket: { profit: number; isCurrent: boolean }, tall = false) => (<div key={key} title={bucket.profit ? `${label}: ${compact(bucket.profit)}` : undefined} className={`flex ${tall ? 'h-14' : 'h-11'} flex-col items-center justify-center rounded-lg text-xs font-semibold leading-tight ${cellClass(bucket.profit, maxProfit)} ${bucket.isCurrent ? 'ring-2 ring-primary' : ''}`}>
+    const cell = (key: string | number, label: string, bucket: { profit: number; isCurrent: boolean }, tall = false) => (<div key={key} title={bucket.profit ? `${label}: ${compact(bucket.profit)}` : undefined} className={`flex ${tall ? 'h-14' : 'h-11'} flex-col items-center justify-center rounded-card text-xs font-semibold leading-tight ${cellClass(bucket.profit, maxProfit)} ${bucket.isCurrent ? 'ring-2 ring-primary' : ''}`}>
         <span>{label}</span>
-        {bucket.profit !== 0 && <span dir="ltr" className="text-[11px] font-bold opacity-90">{compact(bucket.profit)}</span>}
+        {bucket.profit !== 0 && <span dir="ltr" className="text-xs font-bold opacity-90">{compact(bucket.profit)}</span>}
       </div>);
     if (kind === 'month') {
         const offset = (new Date(year, month, 1).getDay() + 6) % 7;
@@ -160,7 +160,7 @@ export function AnalyticsOverview({ transactions, ledger, clientTransactionsDzd,
             ...(material(effects.margin) ? [{ key: 'margin', title: label('anEffectMargin'), value: effects.margin }] : []),
             ...(material(effects.other) ? [{ key: 'other', title: label('anEffectOther'), value: effects.other }] : []),
         ]}/>
-        {marginMoves.length > 0 && <div className="mt-3 border-t border-border pt-2 text-[13px] leading-snug text-neutral-600">{marginMoves.map((line) => <p key={line} dir="auto">{line}</p>)}</div>}
+        {marginMoves.length > 0 && <div className="mt-3 border-t border-border pt-2 text-sm leading-snug text-neutral-600">{marginMoves.map((line) => <p key={line} dir="auto">{line}</p>)}</div>}
       </SectionCard>) : null;
 
     // 3. Volumes and margin
@@ -227,7 +227,7 @@ export function AnalyticsOverview({ transactions, ledger, clientTransactionsDzd,
       </div>);
     const detailRow = (title: string, value: ReactNode) => (<div key={title} className="flex items-baseline justify-between gap-3 border-t border-border py-2 first:border-t-0 text-sm"><span className="text-neutral-600">{title}</span><span className="font-bold tabular-nums text-neutral-900">{value}</span></div>);
     const details = (<details className="group rounded-card border border-border bg-surface">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-[15px] font-bold text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-base font-bold text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
           {label('anDetails')}<span aria-hidden="true" className="text-neutral-400 transition-transform group-open:rotate-180">⌄</span>
         </summary>
         <div className="px-4 pb-3">

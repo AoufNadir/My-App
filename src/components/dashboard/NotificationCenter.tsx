@@ -23,7 +23,7 @@ export function NotificationBell({ count, tone, onClick }: { count: number; tone
     const label = t('dashboard.notificationsPanel') as string;
     return (<button type="button" onClick={onClick} title={label} aria-label={count > 0 ? `${label} (${count})` : label} className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-neutral-100 active:scale-95">
       <BellIcon className="h-[22px] w-[22px]"/>
-      {tone !== 'none' && (<span aria-hidden="true" className={`absolute end-1 top-1 flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] font-bold leading-none text-white ${tone === 'urgent' ? 'bg-financial-loss' : 'bg-primary'}`}>
+      {tone !== 'none' && (<span aria-hidden="true" className={`absolute end-1 top-1 flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-xs font-bold leading-none text-white ${tone === 'urgent' ? 'bg-financial-loss' : 'bg-primary'}`}>
           <bdi dir="ltr" className="tabular-nums">{count > 9 ? '9+' : count}</bdi>
         </span>)}
     </button>);

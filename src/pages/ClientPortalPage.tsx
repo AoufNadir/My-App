@@ -188,7 +188,7 @@ function PriceBoard({
                     .filter((t) => t.currencyId === cur.id && t.active)
                     .sort((a, b) => a.minQty - b.minQty);
                 return (
-                    <div key={cur.id} className="rounded-xl border border-border bg-surface p-4 shadow-card">
+                    <div key={cur.id} className="rounded-card border border-border bg-surface p-4 shadow-card">
                         <div className="mb-3 flex items-center justify-between">
                             <span className="text-base font-bold text-primary">{cur.label}</span>
                             <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
@@ -318,7 +318,7 @@ function OrderForm({ uid, currencies, tiers, paymentMethods, debtEnabled, s, onS
                             key={cur.id}
                             type="button"
                             onClick={() => { setSelectedCurId(cur.id); setQtyStr(''); }}
-                            className={`rounded-lg border px-4 py-2 text-sm font-semibold transition-colors ${
+                            className={`rounded-card border px-4 py-2 text-sm font-semibold transition-colors ${
                                 selectedCurId === cur.id
                                     ? 'border-primary bg-primary text-white'
                                     : 'border-border bg-surface text-neutral-700 hover:border-primary/50'
@@ -342,7 +342,7 @@ function OrderForm({ uid, currencies, tiers, paymentMethods, debtEnabled, s, onS
                         value={qtyStr}
                         onChange={(e) => setQtyStr(e.target.value)}
                         placeholder={s.qtyHint(selectedCur.minOrder, selectedCur.maxOrder, selectedCur.code)}
-                        className="w-full rounded-lg border border-border bg-surface px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                        className="w-full rounded-card border border-border bg-surface px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                     <p className="text-xs text-neutral-400">
                         {s.qtyHint(selectedCur.minOrder, selectedCur.maxOrder, selectedCur.code)}
@@ -352,7 +352,7 @@ function OrderForm({ uid, currencies, tiers, paymentMethods, debtEnabled, s, onS
 
             {/* Price preview */}
             {qty > 0 && selectedCur && (
-                <div className={`rounded-xl border p-4 ${
+                <div className={`rounded-card border p-4 ${
                     tier ? 'border-primary/20 bg-primary/5' : 'border-yellow-200 bg-yellow-50'
                 }`}>
                     {tier ? (
@@ -383,7 +383,7 @@ function OrderForm({ uid, currencies, tiers, paymentMethods, debtEnabled, s, onS
                         <select
                             value={deliveryNetwork}
                             onChange={(e) => setDeliveryNetwork(e.target.value as PoDeliveryNetwork)}
-                            className="w-full rounded-lg border border-border bg-surface px-4 py-2.5 text-sm text-neutral-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                            className="w-full rounded-card border border-border bg-surface px-4 py-2.5 text-sm text-neutral-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                         >
                             <option value="TRC20">TRC20 (TRON)</option>
                             <option value="BEP20">BEP20 (BNB Chain)</option>
@@ -397,7 +397,7 @@ function OrderForm({ uid, currencies, tiers, paymentMethods, debtEnabled, s, onS
                         value={deliveryAddress}
                         onChange={(e) => setDeliveryAddress(e.target.value)}
                         placeholder={isCrypto ? s.deliveryAddressPlaceholderWallet : s.deliveryAddressPlaceholderBank}
-                        className="w-full rounded-lg border border-border bg-surface px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                        className="w-full rounded-card border border-border bg-surface px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                     <p className="text-xs text-neutral-400">
                         {isCrypto ? s.deliveryAddressWalletHint : s.deliveryAddressBankHint}
@@ -415,7 +415,7 @@ function OrderForm({ uid, currencies, tiers, paymentMethods, debtEnabled, s, onS
                                 key={pt}
                                 type="button"
                                 onClick={() => setPaymentType(pt)}
-                                className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                                className={`flex-1 rounded-card border px-3 py-2 text-sm font-medium transition-colors ${
                                     paymentType === pt
                                         ? 'border-primary bg-primary text-white'
                                         : 'border-border bg-surface text-neutral-700'
@@ -435,7 +435,7 @@ function OrderForm({ uid, currencies, tiers, paymentMethods, debtEnabled, s, onS
                     <select
                         value={methodId}
                         onChange={(e) => setMethodId(e.target.value)}
-                        className="w-full rounded-lg border border-border bg-surface px-4 py-2.5 text-sm text-neutral-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                        className="w-full rounded-card border border-border bg-surface px-4 py-2.5 text-sm text-neutral-900 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                     >
                         <option value="">{s.selectMethod}</option>
                         {activeMethods.map((m) => (
@@ -453,12 +453,12 @@ function OrderForm({ uid, currencies, tiers, paymentMethods, debtEnabled, s, onS
                     value={clientNote}
                     onChange={(e) => setClientNote(e.target.value)}
                     placeholder={s.notePlaceholder}
-                    className="w-full resize-none rounded-lg border border-border bg-surface px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="w-full resize-none rounded-card border border-border bg-surface px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 />
             </div>
 
             {error && (
-                <p className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+                <p className="rounded-card border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
                     {error}
                 </p>
             )}
@@ -509,10 +509,10 @@ const OrderRow: React.FC<OrderRowProps> = ({ order, currencies, s }) => {
     });
 
     return (
-        <div className="rounded-xl border border-border bg-surface p-4 shadow-card space-y-3">
+        <div className="rounded-card border border-border bg-surface p-4 shadow-card space-y-3">
             <div className="flex items-start justify-between gap-2">
                 <div className="space-y-0.5">
-                    <p className="text-[12px] font-mono text-neutral-400">{order.orderCode}</p>
+                    <p className="text-xs font-mono text-neutral-400">{order.orderCode}</p>
                     <p className="text-xs text-neutral-400">{dateStr}</p>
                 </div>
                 <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_COLOR[order.status] ?? 'bg-neutral-100 text-neutral-600'}`}>
@@ -585,14 +585,14 @@ export function ClientPortalPage({ user, profile }: { user: User; profile: PoUse
             {/* Header */}
             <header className="sticky top-0 z-10 bg-surface border-b border-border px-4 py-3 flex items-center justify-between gap-3 shadow-sm">
                 <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-card border border-border bg-surface">
                         <img src="/logo.png" alt="Pro Digital" className="h-full w-full object-cover" />
                     </div>
                     <span className="truncate text-sm font-semibold text-neutral-800">
                         {s.greeting}{displayName ? `, ${displayName}` : ''}
                     </span>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => signOut(auth)} className="shrink-0 text-[12px]">
+                <Button variant="outline" size="sm" onClick={() => signOut(auth)} className="shrink-0 text-xs">
                     {s.signOut}
                 </Button>
             </header>
@@ -619,7 +619,7 @@ export function ClientPortalPage({ user, profile }: { user: User; profile: PoUse
             {/* Content */}
             <main className="flex-1 px-4 py-5 max-w-2xl mx-auto w-full">
                 {orderSuccess && (
-                    <div className="mb-4 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 font-medium">
+                    <div className="mb-4 rounded-card border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700 font-medium">
                         {lang === 'ar' ? '✓ تم إرسال طلبك بنجاح!' : '✓ Commande envoyée avec succès !'}
                     </div>
                 )}
@@ -644,7 +644,7 @@ export function ClientPortalPage({ user, profile }: { user: User; profile: PoUse
                         )}
 
                         {activeSection === 'order' && (
-                            <div className="rounded-xl border border-border bg-surface p-5 shadow-card">
+                            <div className="rounded-card border border-border bg-surface p-5 shadow-card">
                                 <h2 className="mb-4 text-base font-bold text-neutral-900">{s.newOrder}</h2>
                                 <OrderForm
                                     uid={user.uid}

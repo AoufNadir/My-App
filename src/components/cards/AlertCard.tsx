@@ -44,7 +44,7 @@ function AlertCard({ tone, title, detail, icon, onAction, actionLabel, onDismiss
     const content = (<>
       <span aria-hidden="true" className={`mt-px shrink-0 ${toneClass.icon}`}>{icon ?? defaultAlertIcon(tone)}</span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[13px] font-bold leading-snug text-neutral-900">{title}</span>
+        <span className="block text-sm font-bold leading-snug text-neutral-900">{title}</span>
         {detail && <span className="mt-0.5 block text-xs leading-relaxed text-neutral-700">{detail}</span>}
       </span>
       {onAction && actionLabel && (<span className="inline-flex min-h-7 shrink-0 items-center gap-0.5 rounded-full border border-border bg-surface pe-1.5 ps-2.5 text-xs font-bold text-neutral-800">

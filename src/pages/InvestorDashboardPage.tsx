@@ -49,7 +49,7 @@ export const InvestorDashboardPage: React.FC<InvestorDashboardPageProps> = ({ in
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-3">
         <header className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[15px] font-bold text-primary dark:text-primary-light">
+            <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-base font-bold text-primary dark:text-primary-light">
               {getNameInitials(investor.name)}
             </span>
             <div className="min-w-0">

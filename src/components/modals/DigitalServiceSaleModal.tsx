@@ -101,7 +101,7 @@ export function DigitalServiceSaleModal({
     const supplierWords = lang === 'ar' ? { supplier: 'المورد (من اشتريت منه)', hint: 'يُسجَّل في حسابه أن له عندك هذا المبلغ.' } : { supplier: 'Fournisseur (à qui vous achetez)', hint: 'Son compte indiquera que vous lui devez ce montant.' };
     // Same words as the buy and sell windows (« Statut du paiement client », « Paiement différé », « Réglé »).
     const wayWords = { ask: t('transactions.paymentStatus') as string, now: lang === 'ar' ? 'مدفوع الآن' : 'Réglé maintenant', credit: t('transactions.credit') as string, where: lang === 'ar' ? 'أين يذهب المال؟' : 'Où va l’argent ?' };
-    const fieldBase = 'rounded-xl border-border bg-surface text-neutral-900';
+    const fieldBase = 'rounded-card border-border bg-surface text-neutral-900';
     const clientOptions = useMemo(() => selectableClients(clientsDzd, [clientId]).map((client) => ({
         value: client.id,
         label: getClientName(client),

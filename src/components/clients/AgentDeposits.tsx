@@ -81,12 +81,12 @@ export function AgentDeposits({ agent, owed, rows, allRows, transactions, client
         <h3 className="text-sm font-bold text-neutral-900">{w.title} · <bdi dir="ltr">{deposits.length}</bdi></h3>
         <bdi dir="ltr" className="text-sm font-black text-primary">{fmt(total)} DZD</bdi>
       </div>
-      {checks.since > 0 && <p className="mt-0.5 text-[11px] text-neutral-500">{w.since(new Date(checks.since).toLocaleDateString('fr-FR'))}</p>}
+      {checks.since > 0 && <p className="mt-0.5 text-xs text-neutral-500">{w.since(new Date(checks.since).toLocaleDateString('fr-FR'))}</p>}
       {deposits.length === 0 ? <p className="py-2 text-xs text-neutral-600">{w.none}</p> : (<ol className="mt-2 max-h-72 space-y-1 overflow-y-auto">
           {numbered.map((d) => (<li key={d.id} className="flex items-center gap-2 rounded-button bg-surface-muted px-2 py-1.5 text-sm">
               <span className="w-8 shrink-0 font-black text-primary" dir="ltr">#{d.no}</span>
               <span className="min-w-0 flex-1 truncate">{d.label}</span>
-              <span className="shrink-0 text-[11px] text-neutral-500" dir="ltr">{dateOf(d.timestamp)}</span>
+              <span className="shrink-0 text-xs text-neutral-500" dir="ltr">{dateOf(d.timestamp)}</span>
               <bdi dir="ltr" className="shrink-0 font-bold">{fmt(d.amount)}</bdi>
             </li>))}
         </ol>)}
@@ -260,22 +260,22 @@ function AgentCheckSheet({ clients, nameOf, deposits, onClose, agent, onTransfer
                 <span className="w-8 shrink-0 text-sm font-black text-primary" dir="ltr">#{d.no}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-neutral-900">{d.label}</span>
-                  {candidate ? (<span className="mt-0.5 grid grid-cols-3 gap-1 text-[11px]">
+                  {candidate ? (<span className="mt-0.5 grid grid-cols-3 gap-1 text-xs">
                       <span><span className="block text-neutral-500">{ar ? 'المسجّل' : 'Attendu'}</span><bdi dir="ltr" className="font-bold text-neutral-800">{fmt(d.amount)}</bdi></span>
                       <span><span className="block text-neutral-500">{ar ? 'المعدود' : 'Compté'}</span><bdi dir="ltr" className="font-bold text-neutral-800">{fmt(typed)}</bdi></span>
                       <span><span className="block text-neutral-500">{ar ? 'الفرق' : 'Écart'}</span>{preview === 0 ? <b className="text-financial-profit">{ar ? 'مطابق' : 'Juste'}</b> : <b className={preview < 0 ? 'text-financial-loss' : 'text-financial-profit'}>{preview < 0 ? T.short : T.over} <bdi dir="ltr">{fmt(Math.abs(preview))}</bdi></b>}</span>
-                    </span>) : (<span className="block text-[11px] text-neutral-500">
+                    </span>) : (<span className="block text-xs text-neutral-500">
                       <bdi dir="ltr">{fmt(d.amount)}</bdi>{isDone && g !== 0 && <> → <bdi dir="ltr" className="font-bold text-neutral-800">{fmt(counted[d.id])}</bdi> · <b className={g < 0 ? 'text-financial-loss' : 'text-financial-profit'}>{g < 0 ? T.short : T.over} <bdi dir="ltr">{fmt(Math.abs(g))}</bdi></b></>}
                     </span>)}
                 </span>
                 {isDone
-                    ? <button type="button" onClick={() => { const c = { ...counted }; delete c[d.id]; setCounted(c); }} className="shrink-0 text-[11px] text-neutral-500 underline">{T.undo}</button>
+                    ? <button type="button" onClick={() => { const c = { ...counted }; delete c[d.id]; setCounted(c); }} className="shrink-0 text-xs text-neutral-500 underline">{T.undo}</button>
                     : candidate
                         ? <button type="button" aria-label="✓" onClick={() => tick(d)} className="flex h-12 shrink-0 items-center justify-center gap-1 rounded-button bg-primary px-3 text-sm font-black text-white shadow-card">✓ {ar ? 'أكّد' : 'OK'}</button>
                         : <button type="button" aria-label="✓" onClick={() => tick(d)} className="flex h-10 w-12 shrink-0 items-center justify-center rounded-button border border-financial-profit/50 text-lg font-black text-financial-profit">✓</button>}
               </div>
               {isDone && g !== 0 && (<div className="mt-2 border-t border-black/5 pt-2">
-                  <p className="mb-1.5 text-[11px] font-semibold text-neutral-600">{ar ? `الفرق ${fmt(Math.abs(g))}: على من؟` : `Écart de ${fmt(Math.abs(g))} : sur qui ?`}</p>
+                  <p className="mb-1.5 text-xs font-semibold text-neutral-600">{ar ? `الفرق ${fmt(Math.abs(g))}: على من؟` : `Écart de ${fmt(Math.abs(g))} : sur qui ?`}</p>
                   <div className="grid grid-cols-3 gap-1.5">
                     {([['client', T.debt], ['paper', T.full], ['agent', T.onAgent]] as const).map(([key, text]) => (<button key={key} type="button" onClick={() => setRes({ ...res, [d.id]: key })} className={`flex min-h-10 items-center justify-center rounded-button border px-1 text-center text-xs font-bold leading-tight ${res[d.id] === key ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-neutral-700'}`}>{text}</button>))}
                   </div>

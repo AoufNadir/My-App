@@ -13,5 +13,5 @@ export const Skeleton: React.FC<SkeletonProps> = ({ width, height, circle = fals
         borderRadius: radius,
         ...style,
     };
-    return (<div aria-hidden="true" className={`animate-pulse bg-neutral-200 ${circle ? '' : 'rounded-xl'} ${className}`} style={skeletonStyle} {...rest}/>);
+    return (<div aria-hidden="true" className={`animate-pulse bg-neutral-200 ${circle ? '' : 'rounded-card'} ${className}`} style={skeletonStyle} {...rest}/>);
 };

@@ -34,8 +34,8 @@ export function ClientTradeAssistant({ side, currency, clientName, trade, refere
         return days === 0 ? tr('assistToday') : days === 1 ? tr('assistYesterday') : tr('assistDaysAgo', { days });
     };
     const useButton = (price: number) => (Math.abs(currentPrice - price) < 0.005
-        ? <span className="mt-2.5 inline-block text-[13px] font-bold text-financial-profit">✓ {tr('assistApplied')}</span>
-        : <button type="button" onClick={() => onUsePrice(price)} className="mt-2.5 inline-flex min-h-9 items-center rounded-button border border-primary bg-surface px-3 text-[13.5px] font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><bdi>{tr('assistUse', { price: price2(price) })}</bdi></button>);
+        ? <span className="mt-2.5 inline-block text-sm font-bold text-financial-profit">✓ {tr('assistApplied')}</span>
+        : <button type="button" onClick={() => onUsePrice(price)} className="mt-2.5 inline-flex min-h-9 items-center rounded-button border border-primary bg-surface px-3 text-sm font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><bdi>{tr('assistUse', { price: price2(price) })}</bdi></button>);
     const payment = trade?.payment === 'cash' ? tr('assistPayCash') : trade?.payment === 'baridi' ? tr('assistPayBaridi') : trade?.payment === 'credit' ? tr('assistPayCredit') : null;
 
     if (trade) {
@@ -45,17 +45,17 @@ export function ClientTradeAssistant({ side, currency, clientName, trade, refere
             <p className="mt-0.5 leading-tight"><span dir="ltr" className="text-lg font-extrabold tabular-nums text-neutral-900">{price2(trade.price)}</span> <small className="text-xs text-neutral-600"><bdi dir="ltr">DZD/{currency} · {qty0(trade.quantity)} {currency}</bdi></small></p>
           </div>
           {Math.abs(currentPrice - trade.price) < 0.005
-            ? <span className="shrink-0 text-[13px] font-bold text-financial-profit">✓ {tr('assistApplied')}</span>
-            : <button type="button" onClick={() => onUsePrice(trade.price)} className="inline-flex min-h-9 shrink-0 items-center rounded-button border border-primary bg-surface px-3 text-[13.5px] font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tr('assistUseShort')}</button>}
+            ? <span className="shrink-0 text-sm font-bold text-financial-profit">✓ {tr('assistApplied')}</span>
+            : <button type="button" onClick={() => onUsePrice(trade.price)} className="inline-flex min-h-9 shrink-0 items-center rounded-button border border-primary bg-surface px-3 text-sm font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tr('assistUseShort')}</button>}
         </section>);
     }
     return (<section aria-label={tr(side === 'sell' ? 'assistFirstSale' : 'assistFirstBuy', { name: clientName })} className="rounded-card border border-border bg-surface-muted p-3">
-        <p className="text-[12.5px] font-bold text-neutral-600">✦ {tr(side === 'sell' ? 'assistFirstSale' : 'assistFirstBuy', { name: clientName })}</p>
+        <p className="text-xs font-bold text-neutral-600">✦ {tr(side === 'sell' ? 'assistFirstSale' : 'assistFirstBuy', { name: clientName })}</p>
         {reference
             ? (<>
-                <p className="mt-1 text-[13px] leading-snug text-neutral-600"><bdi>{tr(side === 'sell' ? 'assistReferenceSale' : 'assistReferenceBuy', { price: price2(reference.price), when: when(reference.timestamp) })}</bdi></p>
+                <p className="mt-1 text-sm leading-snug text-neutral-600"><bdi>{tr(side === 'sell' ? 'assistReferenceSale' : 'assistReferenceBuy', { price: price2(reference.price), when: when(reference.timestamp) })}</bdi></p>
                 {useButton(reference.price)}
               </>)
-            : <p className="mt-1 text-[13px] leading-snug text-neutral-500">{tr('assistNoHistory')}</p>}
+            : <p className="mt-1 text-sm leading-snug text-neutral-500">{tr('assistNoHistory')}</p>}
       </section>);
 }

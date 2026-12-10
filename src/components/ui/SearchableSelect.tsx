@@ -164,7 +164,7 @@ function SearchableSelectComponent({ value, onChange, options, fieldClassName, s
             <XIcon className="h-4 w-4"/>
           </button>)}
 
-        {shouldShowDropdown && (<div id={listboxId} role="listbox" className={`absolute start-0 end-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-2xl border py-1 ${dropdownClassName}`}>
+        {shouldShowDropdown && (<div id={listboxId} role="listbox" className={`absolute start-0 end-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-card border py-1 ${dropdownClassName}`}>
             {filteredOptions.length > 0 ? (filteredOptions.map((option, index) => {
                 const isActive = index === highlightedIndex;
                 return (<button key={option.value} id={`${listboxId}-option-${index}`} type="button" role="option" aria-selected={option.value === value} onMouseDown={(event) => event.preventDefault()} onMouseEnter={() => setHighlightedIndex(index)} onClick={() => handleSelect(option.value)} className={`w-full px-3 py-2 text-start text-sm transition-colors ${isActive ? optionActiveClassName : optionBaseClassName}`}>

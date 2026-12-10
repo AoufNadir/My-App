@@ -38,7 +38,7 @@ export function CurrencyVisibilitySettings({ userDocRef }: { userDocRef: Paramet
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-bold text-neutral-900">{w.with(name[lang])}</span>
                 <span className="block text-xs text-neutral-600">{shown ? w.on : w.off}</span>
-                {custom && <span className="mt-0.5 block text-[11px] font-semibold text-primary">{w.custom}</span>}
+                {custom && <span className="mt-0.5 block text-xs font-semibold text-primary">{w.custom}</span>}
               </span>
               <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${shown ? 'bg-primary' : 'bg-neutral-300'}`}>
                 <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${shown ? 'start-[22px]' : 'start-0.5'}`}/>

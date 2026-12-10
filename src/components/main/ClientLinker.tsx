@@ -58,7 +58,7 @@ function ClientLinkerComponent({ linkedClientId, setLinkedClientId, linkedClient
                 <Label htmlFor="primary_client_buy">{t('transactions.primaryClient')}</Label>
                 <div className="flex items-center gap-2">
                     <div className="min-w-0 flex-grow">
-                        <SearchableSelect id="primary_client_buy" value={linkedClientId} onChange={setLinkedClientId} options={clientOptions} fieldClassName={`${fieldBase} focus:ring-primary rounded-xl ${hasError ? 'border-danger ring-1 ring-danger' : ''}`} searchPlaceholder={t('transactions.searchClient') as string} emptyOptionLabel={t('transactions.noClient') as string} emptyValue="none" noResultsLabel={t('transactions.noClientFound') as string} clearable clearLabel={t('transactions.clearClient') as string}/>
+                        <SearchableSelect id="primary_client_buy" value={linkedClientId} onChange={setLinkedClientId} options={clientOptions} fieldClassName={`${fieldBase} focus:ring-primary rounded-card ${hasError ? 'border-danger ring-1 ring-danger' : ''}`} searchPlaceholder={t('transactions.searchClient') as string} emptyOptionLabel={t('transactions.noClient') as string} emptyValue="none" noResultsLabel={t('transactions.noClientFound') as string} clearable clearLabel={t('transactions.clearClient') as string}/>
                     </div>
                     <button type="button" onClick={() => openClientModal(null)} aria-label={t('common.newClient') as string} title={t('common.newClient') as string} className="inline-flex h-touch w-touch shrink-0 items-center justify-center rounded-button border border-border-strong bg-surface text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-primary-light">
                         <PlusIcon aria-hidden="true" className="h-5 w-5"/>
@@ -89,7 +89,7 @@ function ClientLinkerComponent({ linkedClientId, setLinkedClientId, linkedClient
 
             {showLinkedDzdClient && (<div>
                     <Label htmlFor="link_client_dzd_cash">{t('transactions.linkDzdClient')}</Label>
-                    <SearchableSelect id="link_client_dzd_cash" value={linkedClientDzdId} onChange={setLinkedClientDzdId} options={clientOptions} fieldClassName={`${fieldBase} focus:ring-primary rounded-xl ${hasErrorDzd ? 'border-danger ring-1 ring-danger' : ''}`} searchPlaceholder={t('transactions.searchClient') as string} emptyOptionLabel={settlementTargetLabel} emptyValue="none" noResultsLabel={t('transactions.noClientFound') as string} clearable clearLabel={t('transactions.clearClient') as string}/>
+                    <SearchableSelect id="link_client_dzd_cash" value={linkedClientDzdId} onChange={setLinkedClientDzdId} options={clientOptions} fieldClassName={`${fieldBase} focus:ring-primary rounded-card ${hasErrorDzd ? 'border-danger ring-1 ring-danger' : ''}`} searchPlaceholder={t('transactions.searchClient') as string} emptyOptionLabel={settlementTargetLabel} emptyValue="none" noResultsLabel={t('transactions.noClientFound') as string} clearable clearLabel={t('transactions.clearClient') as string}/>
                     {errorMessageDzd && <p className="mt-1 text-xs font-medium text-danger">{errorMessageDzd}</p>}
                     {!errorMessageDzd && (<p className="mt-1 text-xs text-neutral-500">
                             {(t('transactions.walletFallback') as string).replace('{wallet}', settlementWalletLabel)}

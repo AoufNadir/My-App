@@ -202,7 +202,7 @@ export function ClientsListView({ openClientModal, clientSearchQuery, setClientS
       <div className="flex flex-wrap items-center gap-2">
       <FilterChips chips={quickFilters} activeIds={[activeQuickFilter]} onToggle={selectQuickFilter} label={t('clients.filterAction') as string} className="contents"/>
       {((clientLoyaltyMap && tierCounts.size > 0) || availableGroups.length > 0) && (<>
-          {clientLoyaltyMap && tierCounts.size > 0 && (<Dropdown align="start" trigger={(<button type="button" aria-haspopup="menu" className={`inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold transition-colors ${activeTier ? 'border-primary bg-primary/10 text-neutral-900' : 'border-border bg-surface text-neutral-700 hover:border-border-strong'}`}>
+          {clientLoyaltyMap && tierCounts.size > 0 && (<Dropdown align="start" trigger={(<button type="button" aria-haspopup="menu" className={`inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-full border px-3 text-sm font-semibold transition-colors ${activeTier ? 'border-primary bg-primary/10 text-neutral-900' : 'border-border bg-surface text-neutral-700 hover:border-border-strong'}`}>
                   <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${activeTier ? activeTier.dot : 'bg-neutral-300'}`}/>
                   <span className="min-w-0 truncate">{activeTier ? t(activeTier.label) : t('clients.allCategories')}</span>
                   <span dir="ltr" className="text-xs font-bold text-neutral-500">{activeTierFilter ? (tierCounts.get(activeTierFilter) || 0) : filteredClientsDzd.length}</span>
@@ -223,7 +223,7 @@ export function ClientsListView({ openClientModal, clientSearchQuery, setClientS
                   </DropdownItem>
                 ))}
             </Dropdown>)}
-          {availableGroups.map(g => (<button key={g} type="button" aria-pressed={activeGroupFilter === g} onClick={() => setActiveGroupFilter(activeGroupFilter === g ? null : g)} className={`relative inline-flex min-h-9 items-center rounded-full border px-3 text-[13px] font-semibold transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] ${activeGroupFilter === g ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-neutral-600 hover:border-border-strong hover:text-neutral-900'}`}>
+          {availableGroups.map(g => (<button key={g} type="button" aria-pressed={activeGroupFilter === g} onClick={() => setActiveGroupFilter(activeGroupFilter === g ? null : g)} className={`relative inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-semibold transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] ${activeGroupFilter === g ? 'border-primary bg-primary text-white' : 'border-border bg-surface text-neutral-600 hover:border-border-strong hover:text-neutral-900'}`}>
               {g}
             </button>))}
         </>)}
@@ -250,13 +250,13 @@ export function ClientsListView({ openClientModal, clientSearchQuery, setClientS
                     style={{ contentVisibility: 'auto', containIntrinsicSize: '72px' }}>
                       {/* The row opens the client; this button gives it to the keyboard. */}
                       <button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-button">
-                        <span aria-hidden="true" className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-[13px] font-bold text-neutral-600">
+                        <span aria-hidden="true" className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-muted text-sm font-bold text-neutral-600">
                           {getNameInitials(fullName)}
                           {tierCfg && <span className={`absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-surface ${tierCfg.dot}`}/>}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="flex min-w-0 items-center gap-1.5">
-                            <span className="truncate text-[15px] font-semibold leading-snug text-neutral-900">{fullName}</span>
+                            <span className="truncate text-base font-semibold leading-snug text-neutral-900">{fullName}</span>
                             {overdue && (<span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-financial-loss-bg px-1.5 text-xs font-bold text-financial-loss">
                                 <AlertTriangleIcon aria-hidden="true" className="h-3 w-3"/>
                                 {overdue.daysOverdue}{t('common.dayShort')}
@@ -275,7 +275,7 @@ export function ClientsListView({ openClientModal, clientSearchQuery, setClientS
                                 {prevVol >= 1000 ? `${(prevVol/1000).toFixed(1)}k` : Math.round(prevVol)} {t('clients.perMonthUnit')}
                               </span>)}
                             {!isFournisseur && lastSell > 0 && <span>{fmtRelDate(lastSell)}</span>}
-                            {client.group && <span className="rounded-md bg-surface-muted px-1.5 font-medium text-neutral-600">{client.group}</span>}
+                            {client.group && <span className="rounded-button bg-surface-muted px-1.5 font-medium text-neutral-600">{client.group}</span>}
                           </span>
                         </span>
                       </button>
@@ -289,7 +289,7 @@ export function ClientsListView({ openClientModal, clientSearchQuery, setClientS
                           {handleZeroOutBalance && balance !== 0 && (<button type="button" onClick={e => {
                                 e.stopPropagation();
                                 setSolderTarget({ clientId: client.id, name: fullName, balance });
-                            }} className="relative min-h-8 rounded-button border border-border-strong bg-surface px-3 text-[13px] font-semibold text-neutral-700 transition-colors before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                            }} className="relative min-h-8 rounded-button border border-border-strong bg-surface px-3 text-sm font-semibold text-neutral-700 transition-colors before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-[''] hover:border-primary/40 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                               {t('clients.solder')}
                             </button>)}
                           {/* A greeting and the state of the account, ready in the client's chat. */}

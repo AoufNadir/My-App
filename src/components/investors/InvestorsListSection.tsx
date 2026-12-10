@@ -44,7 +44,7 @@ type InvestorsListSectionProps = {
     /** Open quarterly terms: a mark next to the investor's name. */
     termsByInvestorId?: ReadonlyMap<string, InvestorTerm>;
 };
-const pillClass = 'shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none';
+const pillClass = 'shrink-0 rounded-full px-1.5 py-0.5 text-xs font-bold leading-none';
 export function InvestorsListSection({ investors, capitalSnapshot, managerProfitBreakdown, activeCount, onOpenInvestor, onAddInvestor, onEditInvestor, onDeleteInvestor, termsByInvestorId }: InvestorsListSectionProps) {
     const { t } = useLanguage();
     return (<SectionCard flush title={<>{t('investors.title')} <span className="font-semibold text-neutral-500">· <bdi>{activeCount}</bdi> {t('investors.activeSuffix')}</span></>}>
@@ -67,14 +67,14 @@ export function InvestorsListSection({ investors, capitalSnapshot, managerProfit
                     <div onClick={() => onOpenInvestor(investor)} className="relative z-10 flex w-full cursor-pointer items-center gap-3 border-t border-border bg-surface px-4 py-3 transition-colors hover:bg-surface-muted">
                       {/* The row opens the investor; this button gives it to the keyboard. */}
                       <button type="button" className="flex min-w-0 flex-1 items-center gap-3 rounded-button text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-                        <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ${isManager ? 'bg-primary/10 text-primary dark:text-primary-light' : 'bg-surface-muted text-neutral-600'}`}>
+                        <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${isManager ? 'bg-primary/10 text-primary dark:text-primary-light' : 'bg-surface-muted text-neutral-600'}`}>
                           {getNameInitials(investor.name)}
                         </span>
                         <span className="min-w-0 flex-1">
                           {/* Name and capital share the first line; the profit lines use the full width below. */}
                           <span className="flex items-start justify-between gap-3">
                             <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 pt-0.5">
-                              <span className="min-w-0 break-words text-[15px] font-semibold leading-snug text-neutral-900">{investor.name}</span>
+                              <span className="min-w-0 break-words text-base font-semibold leading-snug text-neutral-900">{investor.name}</span>
                               {isManager && <span className={`${pillClass} bg-financial-debt-bg text-financial-debt`}>{t('investors.manager')}</span>}
                               {!investor.isActive && <span className={`${pillClass} bg-surface-muted text-neutral-600`}>{t('investors.inactive')}</span>}
                               {term && <InvestorTermBadge term={term}/>}

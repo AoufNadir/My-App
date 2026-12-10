@@ -61,7 +61,7 @@ export const HeroKpiCard: React.FC<HeroKpiCardProps> = ({ primaryLabel, primaryV
             .join(' ')} aria-label={primaryLabel}>
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[13px] font-semibold text-neutral-500">
+          <p className="text-sm font-semibold text-neutral-500">
             {primaryLabel}
           </p>
           <div className="mt-1 flex items-baseline gap-2 flex-wrap">

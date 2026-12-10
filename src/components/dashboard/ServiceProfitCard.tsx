@@ -22,7 +22,7 @@ export function ServiceProfitCard({ periodTitle, parts, inUse }: ServiceProfitCa
     // The title stays short so the link fits beside it on a small phone; the period sits above the amount.
     return (<SectionCard title={t('dashboard.otherProfitsTitle') as string} flush>
       <div className="px-4 pb-3">
-        <p className="text-[13px] font-semibold text-neutral-500">{periodTitle}</p>
+        <p className="text-sm font-semibold text-neutral-500">{periodTitle}</p>
         <div className="mt-1">
           <CurrencyAmount value={total} currency="DZD" semantic="auto" size="xl" decimals={0}/>
         </div>
