@@ -36,6 +36,7 @@ import { InvestorTermAlert } from '../components/investors/InvestorTermAlert';
 import type { InventoryReminder } from '../utils/inventoryReminder';
 import { InventoryReminderAlert } from '../components/treasury/InventoryReminderAlert';
 import { ServiceProfitCard } from '../components/dashboard/ServiceProfitCard';
+import { AbsentClientsCard } from '../components/dashboard/AbsentClientsCard';
 import { hasNoServiceActivity, type OwnerProfitSplit } from '../utils/serviceProfitOverview';
 import { useLanguage } from '../contexts/LanguageContext';
 import { GoalCoachLines } from '../components/dashboard/GoalCoachLines';
@@ -690,6 +691,8 @@ function DashboardContent({
         </div>)}
 
       <GoalCard goal={monthlyGoal} profit={dailyOverview.monthToDateProfit} suggested={suggestedGoal} onSave={onSaveGoal} coach={goalCoach} minimum={minimumGoal} onKeepGoal={onKeepGoal}/>
+
+      {goalAlerts && goalAlerts.absent.length > 0 && <AbsentClientsCard clients={goalAlerts.absent} lang={lang} onOpenClient={onOpenClient}/>}
 
       {serviceProfitCard}
 

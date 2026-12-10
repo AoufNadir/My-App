@@ -598,10 +598,11 @@ export default function MainApp({ user }: {
     const goalAlerts = React.useMemo(() => {
         const now = Date.now();
         const names = new Map(clientsDzd.map((c) => [c.id, (c.fullName || c.nom || '').trim() || '—']));
+        const phones = new Map(clientsDzd.map((c) => [c.id, c.phone || '']));
         // V16: the clients the pricing engine ranks VIP or good (monthly volume, regularity, payment).
         const profiles = buildCustomerProfiles(transactions, pricingPlanSync.policy.vipVolumeThreshold, now, undefined, 'USDT', clientTransactionsDzd);
         const good = new Set([...profiles.values()].filter((p) => p.segment === 'vip' || p.segment === 'good').map((p) => p.clientId));
-        const absent = absentClients(pamLedger.sellProfitRows as never, now, good).filter((c) => names.has(c.clientId)).map((c) => ({ ...c, name: names.get(c.clientId)! }));
+        const absent = absentClients(pamLedger.sellProfitRows as never, now, good).filter((c) => names.has(c.clientId)).map((c) => ({ ...c, name: names.get(c.clientId)!, phone: phones.get(c.clientId) || undefined }));
         const coach = goalCoach?.coach;
         const target = Number(pricingPlanSync.plan.monthlyGoal) || 0;
         const stock = coach ? stockForGoal({ remainingProfit: target - coach.review.profitSoFar, marginPerUnit: coach.marginUsual || coach.marginNow, stock: Number(portfolioStats.usdt.available) || 0 }) : null;
