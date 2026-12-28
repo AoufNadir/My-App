@@ -194,7 +194,7 @@ export function InvestorDetailsContent({ investor, capitalSnapshot, managerProfi
 
       {isManager && managerProfitBreakdown && <OwnerProfitBreakdownCard breakdown={managerProfitBreakdown}/>}
 
-      {exit && <InvestorExitCard status={exit} onPay={() => (currentAvailable > 0.5 ? onWithdrawProfit() : onWithdrawCapital())} onClose={() => onCloseExit?.()}/>}
+      {exit && <InvestorExitCard status={exit} archived={Boolean(investor.archived)} onPay={() => (currentAvailable > 0.5 ? onWithdrawProfit() : onWithdrawCapital())} onClose={() => onCloseExit?.()}/>}
       {afterExit}
 
       <SectionCard flush title={t('investors.actions')}>

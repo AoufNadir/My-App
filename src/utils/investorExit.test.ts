@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { deriveInvestorEconomics } from '../hooks/useInvestorEconomics';
-import { cleanExitPlan, exitReminders, exitStatus } from './investorExit';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { InvestorExitCard } from '../components/investor-details/InvestorExitSection';
+import { LanguageProvider } from '../contexts/LanguageContext';
+import { cleanExitPlan, exitReminders, exitStatus, reopenAfterMoveUndone } from './investorExit';
 import type { Investor, InvestorTransaction, Tx } from '../types';
 
 // V28-1: a stopped investor takes no share after the stop; before it, nothing changes. Fake figures only.
@@ -40,4 +44,15 @@ assert.equal(exitStatus({ id: 'A', name: 'A', capitalInvested: 5 }, [], T0), nul
 assert.equal(exitStatus({ id: 'M', name: 'M', isManager: true, stoppedAt: T0 }, [], T0), null);
 assert.equal(cleanExitPlan('0', '30'), null);
 assert.deepEqual(cleanExitPlan('4', '30'), { installments: 4, everyDays: 30 });
+
+// V29-2: undoing a move to the client account reopens him, also when « close » replaced the archive reason.
+const open = { isActive: true, archived: false, archivedAt: null, archivedReason: null };
+assert.deepEqual(reopenAfterMoveUndone({ archived: true, archivedReason: 'moved_to_client' }), open);
+assert.deepEqual(reopenAfterMoveUndone({ archived: true, archivedReason: 'exit_paid' }), open);
+assert.equal(reopenAfterMoveUndone({ archived: false }), null);
+// …and an archived investor has no « close » button left; one who is paid but still open has it.
+const done = { stoppedAt: T0, total: 100, paid: 100, remaining: 0, done: true, behind: 0, plan: null, nextDueAt: null } as never;
+const card = (archived: boolean) => renderToStaticMarkup(createElement(LanguageProvider, null, createElement(InvestorExitCard, { status: done, archived, onPay: () => undefined, onClose: () => undefined })));
+assert.ok(card(false).includes('investor-exit-close'));
+assert.ok(!card(true).includes('investor-exit-close'));
 console.log('investorExit ok');

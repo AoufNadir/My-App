@@ -67,3 +67,12 @@ export function exitReminders(investors: readonly ExitInvestor[], transactions: 
         .map((inv) => exitStatus(inv, transactions, now))
         .filter((s): s is ExitStatus => Boolean(s && s.behind >= 1));
 }
+
+// V28-3: undoing a move to the client account gives the investor his money back, so his account must be open again.
+// V29-2: whatever the archive reason. « Close » pressed after the move used to replace 'moved_to_client' by 'exit_paid',
+// and the undo then left him archived with money owed to him.
+export function reopenAfterMoveUndone(investor: { archived?: boolean; archivedReason?: string | null }) {
+    return investor.archived || investor.archivedReason === 'moved_to_client'
+        ? { isActive: true, archived: false, archivedAt: null, archivedReason: null }
+        : null;
+}

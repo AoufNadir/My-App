@@ -78,7 +78,7 @@ export function InvestorStopRow({ capital, profit, onStop }: { capital: number; 
     </>);
 }
 
-export function InvestorExitCard({ status, onPay, onClose }: { status: ExitStatus; onPay: () => void; onClose: () => void }) {
+export function InvestorExitCard({ status, archived = false, onPay, onClose }: { status: ExitStatus; archived?: boolean; onPay: () => void; onClose: () => void }) {
     const { lang } = useLanguage();
     const w = W[lang];
     const pct = status.total > 0 ? Math.min(100, Math.round((status.paid / status.total) * 100)) : 100;
@@ -91,7 +91,8 @@ export function InvestorExitCard({ status, onPay, onClose }: { status: ExitStatu
       <div className="h-2 overflow-hidden rounded-full bg-surface-muted"><div className="h-full bg-financial-profit" style={{ width: `${pct}%` }}/></div>
       {status.done ? (<>
           <p className="text-sm font-semibold text-financial-profit">✓ {w.done}</p>
-          <Button type="button" data-testid="investor-exit-close" onClick={onClose} className="w-full font-bold">{w.close}</Button>
+          {/* V29-2: already archived (closed, or moved to his client account): nothing left to close. */}
+          {!archived && <Button type="button" data-testid="investor-exit-close" onClick={onClose} className="w-full font-bold">{w.close}</Button>}
         </>) : (<>
           <p className="text-xs text-neutral-600">{status.plan ? (status.nextDueAt ? w.next(day(status.nextDueAt)) : '') : w.noPlan}</p>
           {status.behind >= 1 && <p role="alert" className="text-xs font-bold text-financial-loss">{w.behind} <N v={status.behind} u/></p>}

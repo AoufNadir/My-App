@@ -59,7 +59,7 @@ import { useNotifications } from './hooks/useNotifications';
 import { setAppBadgeCount } from './utils/notificationPrefs';
 import { useWeeklyRecap } from './hooks/useWeeklyRecap';
 import { useInvestorTerms } from './hooks/useInvestorTerms';
-import { exitReminders } from './utils/investorExit';
+import { exitReminders, reopenAfterMoveUndone } from './utils/investorExit';
 import { useInventoryReminder } from './hooks/useInventoryReminder';
 // Custom Hooks
 import { useAppData } from './hooks/useAppData';
@@ -2388,7 +2388,8 @@ export default function MainApp({ user }: {
                 for (const row of clientTransactionsDzd) if ((row as { offsetId?: string }).offsetId === investorTxToDelete.offsetId) batch.delete(userDocRef.collection('dzd_client_txs').doc(row.id));
                 // V28-3: undoing a move to the client account reopens the investor.
                 const moved = investors.find((investor) => investor.id === investorTxToDelete.investorId);
-                if (moved && moved.archivedReason === 'moved_to_client') batch.update(userDocRef.collection('investors').doc(moved.id), { isActive: true, archived: false, archivedAt: null, archivedReason: null });
+                const reopened = moved ? reopenAfterMoveUndone(moved) : null;
+                if (moved && reopened) batch.update(userDocRef.collection('investors').doc(moved.id), reopened);
             }
             if (investorTxToDelete.linkedTreasuryTxId) {
                 batch.delete(userDocRef.collection('treasury_txs').doc(investorTxToDelete.linkedTreasuryTxId));
