@@ -218,10 +218,10 @@ export function PamSimulator({ portfolioStats, smartTargetUsdt = 0, parseAndEval
                             label={t('portfolio.currentPam')}
                             value={<CurrencyAmount value={breakEvenDzdPrice} currency="DZD" semantic="plain" size="sm" decimals={2} />}
                         />
-                        <QuickMetric
+                        {currentPam > 0 && (<QuickMetric
                             label={t('portfolio.suggestedSellPrice')}
                             value={<CurrencyAmount value={suggestedDzdSellPrice} currency="DZD" semantic="plain" size="sm" decimals={2} />}
-                        />
+                        />)}
                         <QuickMetric
                             label={t('portfolio.breakEvenPrice')}
                             value={<CurrencyAmount value={breakEvenDzdPrice} currency="DZD" semantic="plain" size="sm" decimals={2} />}

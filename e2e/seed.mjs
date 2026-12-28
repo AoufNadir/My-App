@@ -11,6 +11,8 @@ const enc = (v) => {
 const r = await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=x', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'demo@example.com', password: 'demo1234', returnSecureToken: true }) });
 const { localId: uid } = await r.json();
 const put = async (path, data) => {
+  // The dinars of a sale or purchase are saved as the app saves them, so the lists show them with their operation.
+  if (path.includes('/treasury_txs/') && data.linkedTxId && !data.origin) data = { ...data, origin: 'usdt_tx' };
   const res = await fetch(`http://127.0.0.1:8080/v1/projects/${P}/databases/(default)/documents/${path}`, { method: 'PATCH', headers: { 'content-type': 'application/json', Authorization: 'Bearer owner' }, body: JSON.stringify({ fields: enc(data).mapValue.fields }) });
   if (!res.ok) throw new Error(path + ' ' + await res.text());
 };

@@ -513,6 +513,7 @@ export const ar = {
         balanceAfterOperationForAsset: 'الرصيد بعد العملية ({asset})',
         linkDzdClient: 'الوسيط / المستلم (اختياري)',
         settlementAt: 'عند {client}',
+        onClientAccount: 'على حسابه',
         originalClient: 'العميل: {client}',
         cashSettlementTarget: 'أنا / الصندوق',
         baridiSettlementTarget: 'أنا / بريدي موب',

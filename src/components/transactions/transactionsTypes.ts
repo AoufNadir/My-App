@@ -24,6 +24,8 @@ export interface DisplayTx {
     rightMiddleLabel?: string;
     rightBottomLabel?: string;
     rightBottomClassName?: string;
+    /** V30-1: where the money of a sale went: the dinars received and their account, or the client's account. */
+    settlement?: { amount: number; place: string; onAccount: boolean };
 }
 export interface SavedTransactionFilter {
     id: string;

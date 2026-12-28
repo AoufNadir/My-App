@@ -1071,3 +1071,28 @@ for (const resultLimit of [5, 60]) {
 }
 
 console.log('useTransactionsViewModel tests passed');
+
+// V30-1: a sale says where its money went: the dinars of its treasury row, or « on the client's account ».
+{
+    const stamp = { timestamp: Date.UTC(2026, 11, 28, 10), date: '28/12/2026', time: '11:00' };
+    const sale = (id: string, extra: object) => ({ id, ...stamp, type: 'sell', currency: 'USDT', quantity: 100, sell: 262, total: 26_200, ...extra }) as unknown as Tx;
+    const data = {
+        transactions: [
+            sale('cash', { clientPaymentStatus: 'cash' }), sale('credit', { clientPaymentStatus: 'credit' }),
+            sale('norow', { clientPaymentStatus: 'cash' }), sale('eur', { clientPaymentStatus: 'cash', settlementCurrency: 'EUR', saleValueEur: 90 }),
+            sale('buy', { type: 'buy', clientPaymentStatus: 'credit' }),
+        ],
+        treasuryTransactions: [{ id: 't1', ...stamp, type: 'Ajout', source: 'BaridiMob', amount: 26_200, linkedTxId: 'cash', origin: 'usdt_tx' }] as unknown as TreasuryTx[],
+        clientsDzd: [], clientTransactionsDzd: [], digitalServiceTransactions: [],
+    } as unknown as Inputs;
+    for (const lang of ['fr', 'ar'] as const) {
+        const rows = rowsOf(runViewModel(data, { t: translate[lang], filterMode: 'all', dateRange: { start: null, end: null } }).groupedTransactions);
+        const of = (id: string) => rows.find((row) => row.originalId === id)!.settlement;
+        assert.deepEqual(of('cash'), { amount: 26_200, place: translate[lang]('transactions.baridi'), onAccount: false }, `${lang}: the account that received the dinars`);
+        assert.deepEqual(of('credit'), { amount: 26_200, place: translate[lang]('transactions.onClientAccount'), onAccount: true }, `${lang}: on the client's account`);
+        for (const id of ['norow', 'eur', 'buy'])
+            assert.equal(of(id), undefined, `${lang}: ${id} says nothing it does not know`);
+        assert.equal(rows.length, 5, `${lang}: the treasury row stays with its sale`);
+    }
+    console.log('useTransactionsViewModel.test: V30-1 a sale says where its money went');
+}

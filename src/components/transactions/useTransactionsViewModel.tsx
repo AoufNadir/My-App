@@ -12,9 +12,10 @@ import { BriefcaseIcon } from '../icons/BriefcaseIcon';
 import { formatDzd, formatNumber } from '../../pages/shared/pageFormat';
 import { getClientOperationLabel, getClientTransferDetails, getManualClientNote, getPortfolioOperationLabel, getTreasuryOperationLabel } from '../../utils/transactionTerminology';
 import { DisplayRawTx, DisplayTx, SavedTransactionFilter, TransactionFilterMode, TransactionSourceType } from './transactionsTypes';
+import { walletDisplayName } from '../../utils/formMessages';
 import { buildClientTransferIndex, findClientTransferCounterpart } from './clientTransferIndex';
 type ListedTxFields = Pick<DisplayTx, 'id' | 'originalId' | 'timestamp' | 'date' | 'time' | 'category' | 'rawTx' | 'sourceType'>;
-type ListedTxDisplay = Pick<DisplayTx, 'typeLabel' | 'amountLabel' | 'amountColor' | 'icon' | 'details' | 'rightMiddleLabel' | 'rightBottomLabel' | 'rightBottomClassName'>;
+type ListedTxDisplay = Pick<DisplayTx, 'typeLabel' | 'amountLabel' | 'amountColor' | 'icon' | 'details' | 'rightMiddleLabel' | 'rightBottomLabel' | 'rightBottomClassName' | 'settlement'>;
 // One row of the operations list. The page shows 60 rows at a time, so a row's labels, amounts,
 // client names and icon are built the first time one of them is read: building them for every
 // operation each time the page opened was most of its wait. The fields that the filters,
@@ -56,6 +57,7 @@ class ListedTx implements DisplayTx {
     get rightMiddleLabel() { return this.display().rightMiddleLabel; }
     get rightBottomLabel() { return this.display().rightBottomLabel; }
     get rightBottomClassName() { return this.display().rightBottomClassName; }
+    get settlement() { return this.display().settlement; }
 }
 // The last full list (and its counters without a date filter), with the data it was built from.
 // Reopening the page without new data reuses it instead of going through every operation again.
@@ -140,6 +142,23 @@ function getTreasuryEffectDirection(tx: TreasuryTx) {
 function getTreasuryEffectWallet(tx: TreasuryTx) {
     const data = tx as TreasuryTx & { asset?: string };
     return data.source || data.destination || data.asset || '';
+}
+/**
+ * V30-1 (owner): a sale says where its money went, as a purchase already does. The dinars come from the treasury row
+ * saved with the sale, never from its payment method alone; a sale on credit says « on the client's account » (it may
+ * be covered by money he left with us, so it is not called a debt). Anything else says nothing.
+ */
+function saleSettlement(tx: Tx, effect: TreasuryTx | undefined, t: (key: string) => any): DisplayTx['settlement'] {
+    if (tx.type !== 'sell' || tx.settlementCurrency === 'EUR')
+        return undefined;
+    if (effect && getTreasuryEffectDirection(effect) === 'in') {
+        const wallet = cashAccount(getTreasuryEffectWallet(effect)).name;
+        return wallet && effect.amount > 0 ? { amount: effect.amount, place: walletDisplayName(wallet, t), onAccount: false } : undefined;
+    }
+    const total = Number(tx.total || 0);
+    return !effect && tx.clientPaymentStatus === 'credit' && total > 0
+        ? { amount: total, place: String(t('transactions.onClientAccount')), onAccount: true }
+        : undefined;
 }
 function isTreasuryTransfer(rawTx: DisplayRawTx) {
     const tx = rawTx as TreasuryTx;
@@ -765,7 +784,8 @@ export function useTransactionsViewModel({ t, filterMode, setFilterMode, dateRan
                         : showLinkedTreasuryOut
                             ? `← ${formatDzdAmount(linkedTreasuryEffect.amount)}`
                             : undefined,
-                    rightBottomClassName: showLinkedTreasuryOut ? 'text-financial-loss' : undefined
+                    rightBottomClassName: showLinkedTreasuryOut ? 'text-financial-loss' : undefined,
+                    settlement: saleSettlement(tx, linkedTreasuryEffect, t)
                 };
             }));
         });

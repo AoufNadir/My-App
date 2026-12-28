@@ -331,3 +331,20 @@ for (const lang of ['fr', 'ar'] as const) {
         assert.ok(hidden.includes(t.portfolio[key]), `${lang}: ${key} kept`);
 }
 console.log('financeScreens.test: V13-2 EUR tabs hidden from the PAM simulator');
+
+// V30-1: a currency with nothing in stock takes one line (no average, no suggested price), RMB has the card of the
+// others, and the total does not move.
+for (const lang of ['fr', 'ar'] as const) {
+    const words = (translations[lang] as unknown as { portfolio: Record<string, string> }).portfolio;
+    const empty = { ...portfolioStats, eur: { ...portfolioStats.eur, available: 0, locked: 0, avgBuy: 0, purchasedQty: 0, costBasis: 0 } };
+    const page = (props: object) => textOf(render(<PortfolioPage {...pageProps} smartTargetEur={2} {...props}/>, lang));
+    const count = (text: string, part: string) => text.split(part).length - 1;
+    const text = page({ portfolioStats: empty, extraStocks: { RMB: { quantity: 0, avgBuy: 0, value: 0 } } });
+    assert.equal(count(text, words.suggestedSellPrice), 1, `${lang}: only USDT, which is held, suggests a price`);
+    assert.equal(count(page({}), words.currentPam) - count(text, words.currentPam), 1, `${lang}: the empty EUR no longer shows an average price`);
+    assert.ok(text.includes('EUR | 0,00') && text.includes('RMB · Alipay | ¥') === false && text.includes('RMB · Alipay | 0,00'), `${lang}: EUR and RMB on one line each`);
+    const held = page({ extraStocks: { RMB: { quantity: 500, avgBuy: 34, value: 17_000 } } });
+    assert.ok(/RMB · Alipay \| 500,00 \| RMB \| 17\u202f000 \| DZD/.test(held) && held.includes('34,00'), `${lang}: RMB held, with the card of the others`);
+    assert.equal(count(held, words.suggestedSellPrice), 2, `${lang}: USDT and EUR held suggest a price, RMB has none`);
+}
+console.log('financeScreens.test: V30-1 empty currencies on one line, RMB like the others');

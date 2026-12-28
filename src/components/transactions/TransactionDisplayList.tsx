@@ -67,6 +67,13 @@ export function TransactionDisplayList({
               const rightMiddleLabel = tx.rightMiddleLabel
                 ?? (tx.sourceType === 'usdt_tx' && unitPrice > 0 ? `@ ${unitPriceLabel}` : '');
               const canOpen = Boolean(onOpenDisplayTx);
+              // V30-1 (owner): where the money of a sale went, « 26 200 DZD · Caisse » or « … · on the client's account ».
+              const settlement = tx.settlement && (
+                <span data-testid="sale-settlement" className="flex min-w-0 max-w-full flex-wrap gap-x-1 text-xs">
+                  <span className="shrink-0"><bdi dir="ltr" className="tabular-nums">{tx.settlement.amount.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} DZD</bdi> ·</span>
+                  <span className={`min-w-0 truncate font-semibold ${tx.settlement.onAccount ? 'text-financial-debt' : 'text-neutral-700'}`}>{tx.settlement.place}</span>
+                </span>
+              );
 
               return (
                 <SwipeableListItem
@@ -105,15 +112,19 @@ export function TransactionDisplayList({
                       </p>
 
                       <p className={`min-w-0 truncate text-sm leading-snug ${contextText ? 'font-medium text-neutral-700' : 'text-neutral-500'}`}>
-                        {detailText}
+                        {detailText || settlement}
                       </p>
                       <p dir="ltr" className="min-w-0 max-w-[7.5rem] justify-self-end truncate text-end text-xs leading-snug text-neutral-500">
                         {rightMiddleLabel}
                       </p>
 
-                      <p className="min-w-0 truncate text-xs leading-snug text-neutral-500">
-                        {tx.time}
-                      </p>
+                      {/* V30-1: under the client's name, else in his place; a narrow phone puts it on its own line. */}
+                      <div className="flex min-w-0 flex-wrap gap-x-2 text-xs leading-snug text-neutral-500">
+                        <p className="min-w-0 truncate text-xs leading-snug text-neutral-500">
+                          {tx.time}
+                        </p>
+                        {detailText ? settlement : null}
+                      </div>
                       <div className="min-w-0 max-w-[7.5rem] justify-self-end text-end">
                         {tx.rightBottomLabel ? (
                           <p dir="ltr" className={`truncate text-xs font-bold leading-snug tabular-nums ${tx.rightBottomClassName || 'text-neutral-500'}`}>

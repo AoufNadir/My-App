@@ -600,6 +600,7 @@ export const fr = {
         balanceAfterOperationForAsset: 'Solde après l’opération ({asset})',
         linkDzdClient: 'Client intermédiaire (optionnel)',
         settlementAt: 'Chez {client}',
+        onClientAccount: 'Sur son compte',
         originalClient: 'Client: {client}',
         cashSettlementTarget: 'Moi / Caisse',
         baridiSettlementTarget: 'Moi / BaridiMob',

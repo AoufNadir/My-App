@@ -1,5 +1,4 @@
 import { heldStockValue } from '../utils/capitalSnapshot';
-import { Fragment } from 'react';
 import { useCurrencyShown, useShowUsdt } from '../contexts/CurrencyVisibilityContext';
 import { EXTRA_CURRENCY_CODES, isTradeCurrency, tradeCurrency } from '../currency/tradeCurrencies';
 import { useState, type ReactNode } from 'react';
@@ -72,7 +71,9 @@ type PortfolioPageProps = {
 type Metric = { label: string; value: number; currency: CurrencyCode; decimals: number };
 
 type AssetCardProps = {
-    symbol: 'USDT' | 'EUR';
+    symbol: CurrencyCode;
+    /** What the card is called, when it is more than the code (« RMB · Alipay ») */
+    label?: string;
     icon: ReactNode;
     tone: CardTone;
     quantity: number;
@@ -84,14 +85,14 @@ type AssetCardProps = {
 };
 
 /** One currency of the stock: the quantity, what it is worth at its PAM, then its prices. */
-function AssetCard({ symbol, icon, tone, quantity, value, metrics, onEdit, editLabel, children }: AssetCardProps) {
+function AssetCard({ symbol, label = symbol, icon, tone, quantity, value, metrics, onEdit, editLabel, children }: AssetCardProps) {
     return (<section aria-label={symbol} className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
       <div className="flex items-start gap-3">
         <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${CARD_TONE_CLASS[tone]}`}>{icon}</span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-neutral-500">{symbol}</p>
-          <CurrencyAmount value={quantity} currency={symbol} semantic="plain" size="xl" decimals={2} className="mt-0.5 block"/>
-          <CurrencyAmount value={value} currency="DZD" semantic="plain" size="sm" decimals={0} className="mt-0.5 block text-neutral-500"/>
+          <p className="text-sm font-semibold text-neutral-500">{label}</p>
+          <p className="mt-0.5"><CurrencyAmount value={quantity} currency={symbol} semantic="plain" size="xl" decimals={2}/></p>
+          <p className="mt-0.5"><CurrencyAmount value={value} currency="DZD" semantic="plain" size="sm" decimals={0} className="text-neutral-500"/></p>
         </div>
         {onEdit && (<IconButton label={`${editLabel} : ${symbol}`} variant="edit" size="md" onClick={onEdit} className="-me-2 -mt-1">
             <PencilIcon />
@@ -107,27 +108,21 @@ function AssetCard({ symbol, icon, tone, quantity, value, metrics, onEdit, editL
     </section>);
 }
 
-/** V13-3: the RMB in stock (Alipay): the quantity, what it is worth at its average price, and that price. */
-function RmbCard({ quantity, avgBuy, value, code = 'RMB' }: { quantity: number; avgBuy: number; value: number; code?: string }) {
-    const { t } = useLanguage();
-    const n = (amount: number, digits = 2) => amount.toLocaleString('fr-FR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-    return (<section aria-label={code} className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4">
-      <div className="flex items-start gap-3">
-        <span aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${CARD_TONE_CLASS.asset}`}>{isTradeCurrency(code) ? tradeCurrency(code).symbol : code}</span>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-neutral-500">{code === 'RMB' ? 'RMB · Alipay' : code}</p>
-          <p className="mt-0.5 text-2xl font-bold tabular-nums text-neutral-900"><bdi dir="ltr">{n(quantity)} {code}</bdi></p>
-          <p className="mt-0.5 text-sm tabular-nums text-neutral-500"><bdi dir="ltr">{n(value, 0)} DZD</bdi></p>
-        </div>
-      </div>
-      <dl className="grid grid-cols-2 gap-2">
-        <div className="min-w-0 rounded-button bg-surface-muted px-3 py-2">
-          <dt className="text-xs font-semibold leading-snug text-neutral-500">{t('portfolio.currentPam')}</dt>
-          <dd className="mt-0.5 text-base font-bold tabular-nums text-neutral-900"><bdi dir="ltr">{n(avgBuy)} DZD</bdi></dd>
-        </div>
-      </dl>
-    </section>);
+/** V30-1 (owner): the currencies with nothing in stock take one short line each, after the ones held. */
+function EmptyCurrencies({ items }: { items: ReadonlyArray<{ code: string; label: string; icon: ReactNode }> }) {
+    if (items.length === 0)
+        return null;
+    return (<ul className="divide-y divide-border rounded-card border border-border bg-surface px-4">
+      {items.map((item) => (<li key={item.code} aria-label={item.label} className="flex min-h-touch items-center gap-3 py-2">
+          <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-muted text-sm font-bold text-neutral-500">{item.icon}</span>
+          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-neutral-600">{item.label}</span>
+          <CurrencyAmount value={0} currency={item.code} semantic="plain" size="md" decimals={2} className="shrink-0 text-neutral-500"/>
+        </li>))}
+    </ul>);
 }
+
+const extraLabel = (code: string) => (code === 'RMB' ? 'RMB · Alipay' : code);
+const extraIcon = (code: string) => (<span className="text-sm font-extrabold">{isTradeCurrency(code) ? tradeCurrency(code).symbol : code}</span>);
 
 /**
  * V12-2: the clients' money still in the wallets (sold, not sent yet). Not yours and not in the stock value above:
@@ -232,7 +227,8 @@ export function PortfolioPage(props: PortfolioPageProps) {
 
     const priceMetrics = (pam: number, suggestedSellPrice: number): Metric[] => [
         { label: t('portfolio.currentPam') as string, value: pam, currency: 'DZD', decimals: 2 },
-        ...(suggestedSellPrice > 0 ? [{ label: t('portfolio.suggestedSellPrice') as string, value: suggestedSellPrice, currency: 'DZD' as const, decimals: 2 }] : []),
+        // V30-1: no average price, no suggested one (an empty stock used to suggest 2,00 DZD)
+        ...(pam > 0 && suggestedSellPrice > 0 ? [{ label: t('portfolio.suggestedSellPrice') as string, value: suggestedSellPrice, currency: 'DZD' as const, decimals: 2 }] : []),
     ];
     const usdtMetrics: Metric[] = [
         ...priceMetrics(portfolioStats.usdt.avgBuy, smartTargetUsdt),
@@ -242,20 +238,32 @@ export function PortfolioPage(props: PortfolioPageProps) {
         ] : []),
     ];
 
+    // V14-2: a currency hidden in the settings leaves the page unless some is still held.
+    const usdtVisible = showUsdt || usdtAvail > 0 || Number(portfolioStats.usdt.locked || 0) > 0;
+    const extras: ReadonlyArray<{ code: string; quantity: number; avgBuy: number; value: number }> = extraStocks
+        ? EXTRA_CURRENCY_CODES.flatMap((code) => { const stock = extraStocks[code]; return stock && (isShown(code) || stock.quantity > 0) ? [{ code, quantity: stock.quantity, avgBuy: stock.avgBuy, value: stock.value }] : []; })
+        : rmbStock && (showRmb || rmbStock.quantity > 0) ? [{ code: 'RMB', quantity: rmbStock.quantity, avgBuy: rmbStock.avgBuy, value: rmbStock.value }] : [];
+    const isEmpty = (quantity: number) => normalizeNearZero(quantity) === 0;
+    const emptyCurrencies = [
+        ...(usdtVisible && isEmpty(usdtAvail) ? [{ code: 'USDT', label: 'USDT', icon: <DollarSignIcon className="h-4 w-4"/> }] : []),
+        ...(showEur && isEmpty(eurAvail) ? [{ code: 'EUR', label: 'EUR', icon: <EuroIcon className="h-4 w-4"/> }] : []),
+        ...extras.filter((stock) => isEmpty(stock.quantity)).map((stock) => ({ code: stock.code, label: extraLabel(stock.code), icon: extraIcon(stock.code) })),
+    ];
+
     return (<div className="anim-page-in flex flex-col gap-3">
       <HeroCard label={t('finance.stock')} value={stockValue}/>
 
-      {/* V14-2: USDT hidden in the settings leaves the page unless some is still held */}
-      {(showUsdt || usdtAvail > 0 || Number(portfolioStats.usdt.locked || 0) > 0) && (<AssetCard symbol="USDT" icon={<DollarSignIcon className="h-5 w-5"/>} tone="usdt" quantity={usdtAvail} value={usdtValue} metrics={usdtMetrics} onEdit={openPortfolioBalanceEditModal ? () => openPortfolioBalanceEditModal('USDT') : undefined} editLabel={t('common.edit') as string}>
+      {usdtVisible && !isEmpty(usdtAvail) && (<AssetCard symbol="USDT" icon={<DollarSignIcon className="h-5 w-5"/>} tone="usdt" quantity={usdtAvail} value={usdtValue} metrics={usdtMetrics} onEdit={openPortfolioBalanceEditModal ? () => openPortfolioBalanceEditModal('USDT') : undefined} editLabel={t('common.edit') as string}>
         <UsdtLockDetails portfolioStats={portfolioStats}/>
       </AssetCard>)}
 
-{showEur ? (
+{showEur ? !isEmpty(eurAvail) && (
             <AssetCard symbol="EUR" icon={<EuroIcon className="h-5 w-5"/>} tone="eur" quantity={eurAvail} value={eurValue} metrics={priceMetrics(portfolioStats.eur.avgBuy, smartTargetEur)} onEdit={openPortfolioBalanceEditModal ? () => openPortfolioBalanceEditModal('EUR') : undefined} editLabel={t('common.edit') as string}/>
       ) : eurAvail > 0 ? (<p className="rounded-button bg-surface-muted px-3 py-2 text-xs text-neutral-600">{(t('portfolio.eurHiddenStock') as string).replace('{amount}', eurAvail.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}</p>) : null}
-      {extraStocks
-          ? EXTRA_CURRENCY_CODES.map((code) => { const stock = extraStocks[code]; return stock && (isShown(code) || stock.quantity > 0) ? (<Fragment key={code}><RmbCard code={code} quantity={stock.quantity} avgBuy={stock.avgBuy} value={stock.value}/></Fragment>) : null; })
-          : rmbStock && (showRmb || rmbStock.quantity > 0) && (<RmbCard quantity={rmbStock?.quantity ?? 0} avgBuy={rmbStock?.avgBuy ?? 0} value={rmbValue}/>)}
+      {extras.filter((stock) => !isEmpty(stock.quantity)).map((stock) => (<div key={stock.code}>
+          <AssetCard symbol={stock.code} label={extraLabel(stock.code)} icon={extraIcon(stock.code)} tone="asset" quantity={stock.quantity} value={stock.value} metrics={priceMetrics(stock.avgBuy, 0)} editLabel={t('common.edit') as string}/>
+        </div>))}
+      <EmptyCurrencies items={emptyCurrencies}/>
 
       {pendingDeliveries && (pendingDeliveries.USDT > 0 || pendingDeliveries.EUR > 0 || (pendingDeliveries.awaited?.USDT ?? 0) > 0 || (pendingDeliveries.awaited?.EUR ?? 0) > 0) && (<ClientFundsCard owed={pendingDeliveries} mine={{ USDT: usdtAvail, EUR: eurAvail }} onOpenClient={onOpenClient}/>)}
       {pendingDeliveries?.supplierList && pendingDeliveries.supplierList.length > 0 && (<SupplierAwaitedCard list={pendingDeliveries.supplierList} onOpenClient={onOpenClient}/>)}
