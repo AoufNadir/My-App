@@ -50,7 +50,7 @@ function CapitalBreakdown({ t, capitalSnapshot, id }: { t: (key: string) => stri
 }
 
 /**
- * The financial overview at the top of Trésorerie (also on the dashboard until V2-3).
+ * The financial overview at the top of the investors page (V30-3; on Trésorerie before, on the dashboard until V2-3).
  * The calculation and ordering live here so any page that shows it shows the same figures.
  */
 export function CapitalOverviewCard({ t, capitalSnapshot, investorBreakdown, showBreakdown = false }: CapitalOverviewCardProps) {

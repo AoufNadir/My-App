@@ -183,8 +183,9 @@ if (process.env.SCREEN_CAPTURE) {
 // narrow space between thousands). French and Arabic showed the same ones.
 const BEFORE: Record<keyof typeof SCREENS, string[]> = {
     // V9-5: the « Services » row (14⍽500) is gone from the capital detail.
-    investors: ['+15.6', '+1⍽850', '+38⍽251', '+4.8', '0', '02/09/2026', '120⍽000', '15⍽000', '1⍽200', '1⍽541⍽524', '1⍽730⍽000', '2024', '2025', '2026', '236⍽170', '265⍽000', '3', '30', '31/08/2026', '36⍽901', '375⍽000', '38⍽250', '3⍽200', '3⍽384⍽124', '3⍽941⍽024', '400⍽000', '4⍽500', '520⍽000', '55⍽926', '1⍽150⍽000'],
-    investorsNoCosts: ['+15.6', '+1⍽850', '+38⍽251', '+4.8', '0', '02/09/2026', '12,50', '120⍽000', '15⍽000', '1⍽541⍽524', '1⍽730⍽000', '2024', '2025', '2026', '265⍽000', '275⍽971', '3', '30', '31/08/2026', '36⍽901', '375⍽000', '38⍽250', '3⍽200', '3⍽384⍽124', '3⍽941⍽024', '400⍽000', '520⍽000', '55⍽926', '1⍽150⍽000'],
+    // V30-3: the capital card came from Trésorerie, with what is due to the investors (556⍽901 = 520⍽000 + 36⍽901).
+    investors: ['+15.6', '+1⍽850', '+38⍽251', '+4.8', '0', '02/09/2026', '120⍽000', '15⍽000', '1⍽200', '1⍽541⍽524', '1⍽730⍽000', '2024', '2025', '2026', '236⍽170', '265⍽000', '3', '30', '31/08/2026', '36⍽901', '375⍽000', '38⍽250', '3⍽200', '3⍽384⍽124', '3⍽941⍽024', '400⍽000', '4⍽500', '520⍽000', '55⍽926', '1⍽150⍽000', '556⍽901'],
+    investorsNoCosts: ['+15.6', '+1⍽850', '+38⍽251', '+4.8', '0', '02/09/2026', '12,50', '120⍽000', '15⍽000', '1⍽541⍽524', '1⍽730⍽000', '2024', '2025', '2026', '265⍽000', '275⍽971', '3', '30', '31/08/2026', '36⍽901', '375⍽000', '38⍽250', '3⍽200', '3⍽384⍽124', '3⍽941⍽024', '400⍽000', '520⍽000', '55⍽926', '1⍽150⍽000', '556⍽901'],
     distribution: ['100.0', '1⍽250⍽000', '38⍽250', '38⍽250,5', '480⍽000'],
     commission: ['55⍽926,00'],
     investorDetail: ['+15,61', '01/03/2025', '1', '20⍽000', '23,26', '38⍽251', '400⍽000', '578', '6', '62⍽451'],
@@ -244,6 +245,8 @@ for (const lang of ['fr', 'ar'] as const) {
     assert.ok(textOf(SCREENS.investors(lang)).includes(`${label(lang, 'profitDistribution.availableToWithdraw')} :|${n('38 250')}`), `investors.${lang}: amount the plan can pay`);
     // The list keeps its order; each investor shows his own capital, then his profit and return.
     assertOrder('investors', lang, ['Yacine Benali', '1 150 000', 'Sofiane Haddad', '400 000', '+38 251', '+15.6%', 'Lina Mansouri', '120 000', label(lang, 'investors.balanceToRegularize'), '3 200', '+4.8%', 'Omar Kaci', '0', '+1 850']);
+    // V30-3: the capital card opens the page: own capital, net assets, due to the investors.
+    assertOrder('investors', lang, [label(lang, 'dashboard.capitalTotal'), '3 384 124', label(lang, 'finance.projectNetAssets'), '3 941 024', label(lang, 'finance.investorLiability'), '556 901', label(lang, 'investors.capitalInvested'), '520 000']);
     assertPairs('investorsNoCosts', lang, [['investors.attributedProfit', '275 971']]);
     // The status pill sits between the capital label and its amount.
     assertOrder('investorDetail', lang, [label(lang, 'investors.capitalInvested'), '400 000']);

@@ -93,9 +93,11 @@ type TresoreriePageProps = {
     onLinkMovementToClient?: (tx: TreasuryTx) => void;
     /** V30-3: the capital is on the investors page; one row leads there */
     onOpenInvestors?: () => void;
+    /** Tests only: opens the list of movements */
+    initialShowAllMovements?: boolean;
     [key: string]: any;
 };
-export function TresoreriePage({ caisseBalance, baridiBalance, otherCashBalances, capitalSnapshot, treasuryCards, openTreasuryCardModal, setTreasuryCardToDelete, openTreasuryBalanceEditModal, openDeliveryExpenseModal, treasuryTransactions = [], userDocRef, setAlert, portfolioStats, transactions = [], inventoryReady = true, onCorrectInventory, onInvestigate, clientTransactionsDzd = [], onLinkMovementToClient, onOpenInvestors }: TresoreriePageProps) {
+export function TresoreriePage({ caisseBalance, baridiBalance, otherCashBalances, capitalSnapshot, treasuryCards, openTreasuryCardModal, setTreasuryCardToDelete, openTreasuryBalanceEditModal, openDeliveryExpenseModal, treasuryTransactions = [], userDocRef, setAlert, portfolioStats, transactions = [], inventoryReady = true, onCorrectInventory, onInvestigate, clientTransactionsDzd = [], onLinkMovementToClient, onOpenInvestors, initialShowAllMovements = false }: TresoreriePageProps) {
     const { t } = useLanguage();
     const weekdays = t('common.weekdaysNarrow') as unknown as string[];
 
@@ -167,7 +169,7 @@ export function TresoreriePage({ caisseBalance, baridiBalance, otherCashBalances
     const balanceCorrections = useMemo(() => listBalanceCorrections(treasuryTransactions, transactions), [treasuryTransactions, transactions]);
 
     // V30-3: the five latest first, the others on request.
-    const [showAllMovements, setShowAllMovements] = useState(false);
+    const [showAllMovements, setShowAllMovements] = useState(initialShowAllMovements);
     const shownTxs = showAllMovements ? recentTxs : recentTxs.slice(0, MOVEMENTS_SHOWN);
 
     // The treasury report: its movements and balances are fixed when the window opens.

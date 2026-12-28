@@ -117,9 +117,9 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({ investors, capital
       {/* V30-3: the capital card that opened Trésorerie, with how it is computed. */}
       {capitalSnapshot && <CapitalOverviewCard t={t} capitalSnapshot={capitalSnapshot} showBreakdown/>}
       <StatTileGrid>
-        <StatTile label={t('investors.capitalInvested') as string} value={stats.totalCapital}/>
+        <div className="col-span-2 grid"><StatTile label={t('investors.capitalInvested') as string} value={stats.totalCapital}/></div>
         <StatTile label={t('investors.profitsToPay') as string} value={displayedStats.totalAvailable} semantic="auto"/>
-        <div className="col-span-2 grid"><StatTile label={t('investors.managerShare') as string} value={stats.managerFee} semantic="auto"/></div>
+        <StatTile label={t('investors.managerShare') as string} value={stats.managerFee} semantic="auto"/>
       </StatTileGrid>
 
       <InvestorsListSection investors={investors} capitalSnapshot={capitalSnapshot} managerProfitBreakdown={managerProfitBreakdown} activeCount={stats.activeCount} onOpenInvestor={onOpenInvestor} onAddInvestor={onAddInvestor} onEditInvestor={onEditInvestor} onDeleteInvestor={onDeleteInvestor} termsByInvestorId={investorTermsByInvestorId}/>

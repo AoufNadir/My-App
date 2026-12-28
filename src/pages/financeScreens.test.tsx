@@ -134,11 +134,11 @@ const capitalSnapshot = computeCapitalSnapshot({
     treasuryCards, investorLiability: 520_000,
 });
 
-function renderTreasury(lang: Lang) {
+function renderTreasury(lang: Lang, allMovements = true) {
     return render(<TresoreriePage caisseBalance={1_250_000} baridiBalance={480_000} capitalSnapshot={capitalSnapshot}
         investorBreakdown={{ capital: 450_000, profits: 70_000, total: 520_000 }} treasuryCards={treasuryCards}
         openTreasuryModal={noop} openTreasuryCardModal={noop} setTreasuryCardToDelete={noop} openTreasuryBalanceEditModal={noop}
-        openDeliveryExpenseModal={noop} treasuryTransactions={treasuryTransactions} onOpenServices={noop}/>, lang);
+        openDeliveryExpenseModal={noop} treasuryTransactions={treasuryTransactions} onOpenServices={noop} onOpenInvestors={noop} initialShowAllMovements={allMovements}/>, lang);
 }
 
 const parseAndEvaluate = (expr: string) => Number(String(expr).replace(',', '.'));
@@ -163,7 +163,7 @@ const renderExportSheet = (lang: Lang) => render(<AnalyticsExportSheet isOpen on
     clientsDzd={clients} getClientFullName={fullName} onExportClient={noop}/>, lang);
 
 const SCREENS = {
-    treasury: renderTreasury,
+    treasury: (lang: Lang) => renderTreasury(lang),
     portfolio: renderPortfolio,
     simulator: renderSimulator,
     analytics: (lang: Lang) => renderAnalytics(lang),
@@ -188,7 +188,8 @@ const fromShown = (tokens: string[]) => tokens.map((token) => token.replace(/⍽
 const BEFORE = {
     // V9-5: the Services page is gone, so the capital no longer counts its 14⍽500 net position: 3⍽926⍽024 → 3⍽911⍽524 and 3⍽406⍽024 → 3⍽391⍽524.
     // V14-5 (accounting tour): the stock is worth the cost held, not quantity × the average price rounded to 2 decimals: −24 DZD.
-    treasury: fromShown(['+12⍽000', '+18⍽000', '+1⍽500', '+245⍽000', '+40⍽000', '+72⍽000', '+96⍽400', '-1⍽200', '-2⍽500', '-50⍽000', '-7⍽000', '-800', '10/09/2026', '15', '15/09/2026', '18/09/2026', '1⍽250⍽000', '20/09/2026', '22/09/2026', '24/09/2026', '26/09/2026', '27/09/2026', '28/09/2026', '29/09/2026', '30/09/2026', '300⍽000,00', '310⍽000', '3⍽391⍽500', '3⍽911⍽500', '414⍽900', '45⍽000', '480⍽000', '520⍽000', '7', '75⍽000,00', '87⍽000']),
+    // V30-3: the capital card (3⍽391⍽500, 3⍽911⍽500, 520⍽000) is on the investors page; the page opens on the cash (1⍽730⍽000).
+    treasury: fromShown(['+12⍽000', '+18⍽000', '+1⍽500', '+245⍽000', '+40⍽000', '+72⍽000', '+96⍽400', '-1⍽200', '-2⍽500', '-50⍽000', '-7⍽000', '-800', '10/09/2026', '15', '15/09/2026', '18/09/2026', '1⍽250⍽000', '1⍽730⍽000', '20/09/2026', '22/09/2026', '24/09/2026', '26/09/2026', '27/09/2026', '28/09/2026', '29/09/2026', '30/09/2026', '300⍽000,00', '310⍽000', '414⍽900', '45⍽000', '480⍽000', '7', '75⍽000,00', '87⍽000']),
     portfolio: fromShown(['+0,32', '+2⍽251', '0', '05', '08:30', '1', '165⍽550', '17', '1⍽000,00', '1⍽375⍽950', '1⍽500,00', '1⍽541⍽500', '2', '20:30', '245,63', '245,71', '246,50', '250,83', '2⍽500,00', '30', '3⍽100,00', '450', '5⍽600,00', '660,00']),
     simulator: fromShown(['+0,32', '+2⍽251', '245,71', '246,50']),
 };
@@ -210,14 +211,14 @@ const amount = (shown: string) => Number(shown.replace(/[\u202f\u00a0 ]/g, '').r
 
 const WORDS = {
     fr: {
-        movements: 'Mouvements récents', flow: 'Flux 7 jours', cards: 'Soldes sur cartes', flowIn: 'Entrées', flowOut: 'Sorties', weekdays: 'J | V | S | D | L | M | M',
+        movements: 'Mouvements récents', flow: 'Flux 7 jours', cards: 'Soldes sur cartes', liquidity: 'Liquidités disponibles | 1\u202f730\u202f000', allMovements: 'Voir les 12 mouvements', capitalRow: 'L’actif net et votre capital sont dans la page Investisseurs.', flowIn: 'Entrées', flowOut: 'Sorties', weekdays: 'J | V | S | D | L | M | M',
         usdtCard: 'Prix moyen actuel (PAM) | 245,71', eurCard: 'EUR | 660,00', available: 'Disponible | 3\u202f100,00', locked: 'Bloqué | 2\u202f500,00',
         today: "aujourd'hui à 20:30", tomorrow: 'demain à 08:30', in: 'dans',
         vsAug: 'vs Aoû', activeDays: '3 jours actifs', bestDay: 'Meilleur jour', worstDay: 'Jour le plus faible', janToSep: 'Jan → Sep', calendarDays: 'L | M | M | J | V | S | D',
         topFive: 'Top 5 profit', winRate: 'Ventes profitables', avgProfit: 'Profit moyen / vente (PAM)', bestSale: 'Meilleure vente', thisMonth: 'ce mois', winningDays: 'Jours gagnants',
     },
     ar: {
-        movements: 'آخر الحركات', flow: 'حركة 7 أيام', cards: 'أرصدة البطاقات', flowIn: 'الداخل', flowOut: 'الخارج', weekdays: 'خ | ج | س | ح | ن | ث | ر',
+        movements: 'آخر الحركات', flow: 'حركة 7 أيام', cards: 'أرصدة البطاقات', liquidity: 'السيولة المتاحة | 1\u202f730\u202f000', allMovements: 'عرض كل الحركات (12)', capitalRow: 'صافي أصول المشروع ورأس مالك في صفحة المستثمرين.', flowIn: 'الداخل', flowOut: 'الخارج', weekdays: 'خ | ج | س | ح | ن | ث | ر',
         usdtCard: 'متوسط الشراء الحالي (PAM) | 245,71', eurCard: 'EUR | 660,00', available: 'متاح | 3\u202f100,00', locked: 'مقفل | 2\u202f500,00',
         today: 'اليوم على 20:30', tomorrow: 'غدًا على 08:30', in: 'بعد',
         vsAug: 'مقارنة بـأوت', activeDays: '3 أيام نشطة', bestDay: 'أفضل يوم', worstDay: 'أضعف يوم', janToSep: 'جانفي → سبتمبر', calendarDays: 'ن | ث | ر | خ | ج | س | ح',
@@ -239,8 +240,14 @@ for (const lang of ['fr', 'ar'] as const) {
     const treasury = textOf(treasuryHtml);
     // The 12 latest cash movements, newest first: no transfer, no investor or personal withdrawal,
     // no expense paid in USDT, and the two oldest ones are left out.
-    const movements = segment(treasury, words.movements).match(/[+-]\d[\d\u202f]*/g);
+    const movements = segment(treasury, words.movements, words.flow).match(/[+-]\d[\d\u202f]*/g);
     assert.deepEqual(movements?.map(amount), [245_000, -50_000, 1_500, -800, 96_400, -1_200, 72_000, 18_000, -2_500, 12_000, -7_000, 40_000], `treasury.${lang}: movements`);
+    // V30-3: the page opens on the five latest, the others are one press away; the money comes before everything else.
+    const closed = textOf(renderTreasury(lang, false));
+    assert.deepEqual(segment(closed, words.movements, words.flow).match(/[+-]\d[\d\u202f]*/g)?.map(amount), [245_000, -50_000, 1_500, -800, 96_400], `treasury.${lang}: five latest movements first`);
+    assert.ok(closed.includes(words.allMovements), `treasury.${lang}: the button says how many there are`);
+    const places = [words.liquidity, words.movements, words.flow, words.cards, words.capitalRow].map((part) => closed.indexOf(part));
+    assert.ok(places[0] >= 0 && places.every((at, i) => i === 0 || at > places[i - 1]!), `treasury.${lang}: cash first, capital row last (${places})`);
     // Last 7 days, Thursday to today (Wednesday): what came in and went out of the Caisse and BaridiMob.
     const flow = segment(treasury, words.flow, words.cards);
     assert.ok(flow.includes(words.weekdays), `treasury.${lang}: one bar per day, today last`);
