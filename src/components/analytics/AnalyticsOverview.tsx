@@ -3,7 +3,7 @@ import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { HeroCard, ListRow, SectionCard } from '../cards';
 import { CurrencyAmount } from '../financial/CurrencyAmount';
 import { EmptyState } from '../ui/EmptyState';
-import { SegmentedControl } from '../ui/SegmentedControl';
+import { ChevronRightIcon } from '../icons/ChevronRightIcon';
 import { CalendarIcon } from '../icons/CalendarIcon';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { formatNumber } from '../../pages/shared/pageFormat';
@@ -218,31 +218,41 @@ export function AnalyticsOverview({ transactions, ledger, clientTransactionsDzd,
         {ranking.byVolume.length === 0 && ranking.byProfit.length === 0
             ? <p className="text-sm text-neutral-500">{t('portfolio.noClientMonthlyData')}</p>
             : (<div className="flex flex-col gap-2">
-                <SegmentedControl<'volume' | 'profit'> ariaLabel={t('portfolio.topClients') as string} value={clientSort} onChange={setClientSort} options={[{ id: 'volume', label: label('anByVolume') }, { id: 'profit', label: label('anByProfit') }]}/>
-                <div>{clientRows.map((row, index) => (<Fragment key={row.clientId}><ListRow icon={<span className="text-sm font-bold">{index + 1}</span>} tone="neutral" title={row.clientName} trailing={clientSort === 'volume'
-                    ? <span dir="ltr" className="text-sm font-bold tabular-nums text-neutral-900">{count(row.sellVolumeUsdt)} USDT</span>
-                    : <CurrencyAmount value={row.realizedProfit} currency="DZD" semantic="auto" size="md" decimals={0} showSign/>}/></Fragment>))}</div>
+                <div>{clientRows.map((row, index) => (<Fragment key={row.clientId}><ListRow icon={<span className="text-sm font-bold">{index + 1}</span>} tone="neutral" title={row.clientName} trailing={<span className="flex flex-col items-end leading-tight">
+                    <span dir="ltr" className="text-sm font-bold tabular-nums text-neutral-900">{count(row.sellVolumeUsdt)} USDT</span>
+                    <CurrencyAmount value={row.realizedProfit} currency="DZD" semantic="auto" size="sm" decimals={0} showSign/>
+                  </span>}/></Fragment>))}</div>
+                <button type="button" onClick={() => setClientSort(clientSort === 'volume' ? 'profit' : 'volume')} className="min-h-touch self-start text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{label(clientSort === 'volume' ? 'anSortByProfit' : 'anSortByVolume')}</button>
                 {ranking.topThreeShare !== null && ranking.byVolume.length >= 2 && <p className="text-xs leading-snug text-neutral-500">{label('anConcentration', { pct: Math.round(ranking.topThreeShare) })}</p>}
               </div>)}
       </div>);
     const detailRow = (title: string, value: ReactNode) => (<div key={title} className="flex items-baseline justify-between gap-3 border-t border-border py-2 first:border-t-0 text-sm"><span className="text-neutral-600">{title}</span><span className="font-bold tabular-nums text-neutral-900">{value}</span></div>);
-    const details = (<details className="group rounded-card border border-border bg-surface">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-base font-bold text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
-          {label('anDetails')}<span aria-hidden="true" className="text-neutral-400 transition-transform group-open:rotate-180">⌄</span>
+    // V30-2: everything that is not the answer sits in two folds.
+    const fold = (key: string, title: string, hint: string, children: ReactNode) => (<details key={key} className="group border-t border-border first:border-t-0">
+        <summary className="flex min-h-touch cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0"><span className="block text-sm font-bold text-neutral-900">{title}</span><span className="mt-0.5 block text-xs text-neutral-500">{hint}</span></span>
+          <ChevronRightIcon aria-hidden="true" className="h-5 w-5 shrink-0 rotate-90 text-neutral-400 transition-transform group-open:-rotate-90"/>
         </summary>
-        <div className="px-4 pb-3">
-          {detailRow(label('anSalesCount'), stats.sellCount)}
-          {detailRow(t('portfolio.winRate') as string, stats.winRate !== null ? `${Math.round(stats.winRate)} %` : '—')}
-          {detailRow(t('portfolio.avgProfitPerSale') as string, stats.avgProfitPerSell !== null ? <CurrencyAmount value={stats.avgProfitPerSell} currency="DZD" semantic="auto" size="sm" decimals={0} showSign/> : '—')}
-          {detailRow(t('portfolio.bestSale') as string, stats.bestSellProfit > 0 ? <CurrencyAmount value={stats.bestSellProfit} currency="DZD" semantic="profit" size="sm" decimals={0} showSign/> : '—')}
-          {detailRow(`${t('portfolio.avgSalesPrice')} USDT`, stats.avgSellPriceUsdt !== null ? `${formatNumber(stats.avgSellPriceUsdt, { min: 2, max: 2 })} DZD` : '—')}
-          {detailRow(`${label('anBought')} USDT`, count(stats.usdt.bought))}
-          {detailRow(`${label('anBought')} EUR`, count(stats.eur.bought))}
-          {EXTRA_CURRENCY_CODES.filter((code) => (stats[currencyKey(code)]?.bought ?? 0) > 0).map((code) => detailRow(`${label('anBought')} ${code}`, count(stats[currencyKey(code)].bought)))}
-          <WeekdayRows lang={lang2} values={weekdays7}/>
-        </div>
-        <div className="flex flex-col gap-3 px-3 pb-3">{table}{extraDetails}</div>
+        <div className="flex flex-col gap-3 px-3 pb-3">{children}</div>
       </details>);
+    const details = (<section aria-label={label('anDetails')} className="rounded-card border border-border bg-surface">
+        {fold('days', label('anFoldDays'), label('anFoldDaysHint'), <>{calendar}<div className="px-1"><WeekdayRows lang={lang2} values={weekdays7}/></div></>)}
+        {fold('figures', label('anFoldFigures'), label('anFoldFiguresHint'), <>
+          {use && <CapitalUseCard lang={lang2} use={use}/>}
+          {table}
+          <div className="px-1">
+            {detailRow(label('anSalesCount'), stats.sellCount)}
+            {detailRow(t('portfolio.winRate') as string, stats.winRate !== null ? `${Math.round(stats.winRate)} %` : '—')}
+            {detailRow(t('portfolio.avgProfitPerSale') as string, stats.avgProfitPerSell !== null ? <CurrencyAmount value={stats.avgProfitPerSell} currency="DZD" semantic="auto" size="sm" decimals={0} showSign/> : '—')}
+            {detailRow(t('portfolio.bestSale') as string, stats.bestSellProfit > 0 ? <CurrencyAmount value={stats.bestSellProfit} currency="DZD" semantic="profit" size="sm" decimals={0} showSign/> : '—')}
+            {detailRow(`${t('portfolio.avgSalesPrice')} USDT`, stats.avgSellPriceUsdt !== null ? `${formatNumber(stats.avgSellPriceUsdt, { min: 2, max: 2 })} DZD` : '—')}
+            {detailRow(`${label('anBought')} USDT`, count(stats.usdt.bought))}
+            {detailRow(`${label('anBought')} EUR`, count(stats.eur.bought))}
+            {EXTRA_CURRENCY_CODES.filter((code) => (stats[currencyKey(code)]?.bought ?? 0) > 0).map((code) => detailRow(`${label('anBought')} ${code}`, count(stats[currencyKey(code)].bought)))}
+          </div>
+          {extraDetails}
+        </>)}
+      </section>);
 
     // V18: answer first (how am I doing, what to do), then why, then the money, the clients, the days, the rest.
     const isCurrentMonth = kind === 'month' && window.inProgress;
@@ -251,11 +261,9 @@ export function AnalyticsOverview({ transactions, ledger, clientTransactionsDzd,
     const heroNoteFull = (<div>{heroNote}{goalBlock}</div>);
     return (<>
       <HeroCard label={label('anProfitOf', { period: currentName })} value={stats.profit} semantic="auto" showSign note={heroNoteFull}/>
-      <InsightsCard lang={lang2} insights={insights} clientName={nameOf}/>
       {summary}
-      {use && <CapitalUseCard lang={lang2} use={use}/>}
+      <InsightsCard lang={lang2} insights={insights} clientName={nameOf}/>
       <ClientsCard lang={lang2} best={bestClients} trends={trends} clientName={nameOf}/>
-      {calendar}
       {details}
     </>);
 }
