@@ -745,8 +745,6 @@ export const fr = {
         anActiveYearsOne: '1 année active',
         anBest: 'Meilleur : {label}',
         anWorst: 'Plus faible : {label}',
-        anByVolume: 'Par volume',
-        anByProfit: 'Par profit',
         anConcentration: 'Les 3 meilleurs clients = {pct} % des USDT vendus',
         anDetails: 'Plus de détails',
         anSortByProfit: 'Trier par bénéfice',

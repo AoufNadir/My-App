@@ -296,6 +296,13 @@ for (const lang of ['fr', 'ar'] as const) {
     assert.ok(analytics.all.includes(`+36${nbsp}800 | DZD`) && analytics.all.includes(`6${nbsp}400`) && analytics.all.includes('+3k') && analytics.all.includes('+34k'), `analytics.${lang}: everything`);
     assert.ok(!analytics.all.includes(pt('anGap')) && !analytics.all.includes(pt('anSummaryUp')), `analytics.${lang}: nothing before to compare with`);
     // The best clients of the month by profit, as the old « Top 5 » (behind the toggle now).
+    // V30-2: the profit, why, what to look at and the clients stay open; everything else is in the two folds.
+    const monthHtml = renderAnalytics(lang);
+    const order = ['an-effects', 'an-insights', 'an-clients', '<details', 'an-weekdays', pt('anVolumesMargin')].map((mark) => monthHtml.indexOf(mark));
+    assert.ok(order.every((at, index) => at > 0 && (index === 0 || at > order[index - 1])), `analytics.${lang}: order of the blocks ${order}`);
+    assert.equal(monthHtml.split('<details').length - 1, 2, `analytics.${lang}: two folds`);
+    assert.ok(monthHtml.indexOf(pt('profitHeatmap')) > order[3], `analytics.${lang}: the calendar is folded`);
+    assert.ok(new RegExp(`2${nbsp}100 USDT \\| [+−]`).test(analytics.month), `analytics.${lang}: volume and profit of a client together`);
     const septWindow = analyticsWindow('month', 2026, 8, FIXED_NOW).current;
     const nameById = new Map(clients.map((client) => [client.id, fullName(client)] as const));
     const ranking = rankClients({ transactions, clientTransactions: clientTransactionsDzd, ledger: computePamLedger(transactions), clientNameById: nameById, unknownName: '?', range: septWindow });

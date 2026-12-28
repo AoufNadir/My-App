@@ -16,7 +16,7 @@ const W = {
         falling: (name: string) => `${name} يشتري أقل`, fallingBody: (pct: string, now: string, before: string) => <><N>{pct}</N> من الفترة السابقة · <N>{now}</N> USDT بدل <N>{before}</N></>,
         debts: 'جزء من رأس المال في الديون', debtsBody: (amount: string, pct: string) => <><N>{amount}</N> دج عند العملاء (<N>{pct}</N> من رأس المال) لا تربح شيئاً</>,
         stock: 'المخزون ينتظر طويلاً', stockBody: (days: string) => <>يبقى المخزون نحو <N>{days}</N> يوماً قبل بيعه</>,
-        impactHint: 'الرقم على اليسار: أثره بالدينار في الفترة',
+        impactHint: 'المبلغ بجانب كل سطر: أثره بالدينار في الفترة', dayUnit: 'يوم',
         capital: 'هل مالي يعمل جيداً؟', perMillion: 'ربح كل مليون دج في الشهر', stockDays: 'يوماً يبقى المخزون قبل بيعه', debtShare: 'من رأس المال عند العملاء',
         clients: 'العملاء', best: 'الأفضل', rising: 'يصعدون ↑', falling2: 'ينزلون ↓', noTrend: 'لا تغيّر كبير عن الفترة السابقة.',
         weekdays: 'الربح حسب أيام الأسبوع', days: ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'],
@@ -28,7 +28,7 @@ const W = {
         falling: (name: string) => `${name} achète moins`, fallingBody: (pct: string, now: string, before: string) => <><N>{pct}</N> par rapport à la période d’avant · <N>{now}</N> USDT au lieu de <N>{before}</N></>,
         debts: 'Une part du capital dort dans les dettes', debtsBody: (amount: string, pct: string) => <><N>{amount}</N> DZD chez les clients (<N>{pct}</N> du capital) ne rapportent rien</>,
         stock: 'Le stock attend longtemps', stockBody: (days: string) => <>Le stock attend environ <N>{days}</N> jours avant d’être vendu</>,
-        impactHint: 'À gauche : l’effet en dinars sur la période',
+        impactHint: 'Le montant de chaque ligne : son effet en dinars sur la période', dayUnit: 'jours',
         capital: 'Mon argent travaille-t-il bien ?', perMillion: 'de bénéfice par million de DZD et par mois', stockDays: 'jours d’attente du stock', debtShare: 'du capital chez les clients',
         clients: 'Clients', best: 'Les meilleurs', rising: 'En hausse ↑', falling2: 'En baisse ↓', noTrend: 'Pas de grand changement par rapport à la période d’avant.',
         weekdays: 'Bénéfice par jour de la semaine', days: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'],
@@ -60,7 +60,7 @@ export function InsightsCard({ lang, insights, clientName }: { lang: Lang2; insi
             case 'credit_margin': return [w.credit, w.creditBody(fmt(i.creditMargin, 2), fmt(i.nowMargin, 2)), <N>{signed(-i.impact)}</N>];
             case 'client_falling': return [w.falling(clientName(i.clientId)), w.fallingBody(`${Math.round(i.change * 100)}%`, fmt(i.now), fmt(i.before)), <N>{signed(-i.impact)}</N>];
             case 'debts': return [w.debts, w.debtsBody(fmt(i.debts), `${Math.round(i.share * 100)}%`), <N>{signed(-i.impact)}</N>];
-            case 'stock_days': return [w.stock, w.stockBody(fmt(i.days)), <N>{fmt(i.days)}</N>];
+            case 'stock_days': return [w.stock, w.stockBody(fmt(i.days)), <><N>{fmt(i.days)}</N> {w.dayUnit}</>];
         }
     };
     return (<SectionCard title={w.insights}>
@@ -89,7 +89,7 @@ export function EffectBars({ rows }: { rows: Array<{ key: string; title: string;
     return (<div data-testid="an-effects" className="flex flex-col gap-2">
       {rows.map((r) => (<Fragment key={r.key}>
           <div className="flex items-center gap-2 text-sm">
-            <span className="w-32 shrink-0 text-neutral-700">{r.title}</span>
+            <span className="w-24 shrink-0 text-neutral-700 sm:w-32">{r.title}</span>
             <span className="relative h-3 flex-1 rounded-full bg-surface-muted">
               <span className={`absolute inset-y-0 start-0 rounded-full ${r.value >= 0 ? 'bg-financial-profit' : 'bg-financial-loss'}`} style={{ width: `${Math.max(4, (Math.abs(r.value) / max) * 100)}%` }}/>
             </span>

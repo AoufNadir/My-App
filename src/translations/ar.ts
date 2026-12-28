@@ -738,8 +738,6 @@ export const ar = {
         anActiveYearsOne: 'سنة نشطة واحدة',
         anBest: 'الأفضل: {label}',
         anWorst: 'الأضعف: {label}',
-        anByVolume: 'بالحجم',
-        anByProfit: 'بالربح',
         anConcentration: 'أفضل 3 عملاء = {pct}% من USDT المباع',
         anDetails: 'تفاصيل أكثر',
         anSortByProfit: 'رتّب بالربح',
