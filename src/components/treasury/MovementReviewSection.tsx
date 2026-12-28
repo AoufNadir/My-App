@@ -102,9 +102,8 @@ export function MovementReviewSection({ treasuryTransactions, portfolioTransacti
 
     const unexplained = showAll ? review.unexplained : review.unexplained.slice(0, ROWS_SHOWN);
     if (review.unexplained.length === 0 && review.explained.length === 0) {
-        return (<SectionCard title={t('movementReview.title')}>
-            <p className="text-sm font-semibold text-financial-profit">✓ {t('movementReview.none')}</p>
-        </SectionCard>);
+        // V30-3: nothing to do: one short line, not a card with a title.
+        return (<p className="rounded-card border border-border bg-surface px-4 py-3 text-sm font-semibold text-financial-profit">✓ {t('movementReview.none')}</p>);
     }
     return (<SectionCard title={t('movementReview.title')}>
         <p className="text-xs text-neutral-500">{t('movementReview.intro')}</p>

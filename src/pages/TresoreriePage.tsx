@@ -3,7 +3,6 @@ import { Fragment, lazy, Suspense, useMemo, useState } from 'react';
 import { TreasuryCard, TreasuryTx } from '../types';
 import { TreasurySummarySection } from '../components/treasury/TreasurySummarySection';
 import { TreasuryCollectionsSection } from '../components/treasury/TreasuryCollectionsSection';
-import { CapitalOverviewCard } from '../components/financial/CapitalOverviewCard';
 import { InventorySection } from '../components/treasury/InventorySection';
 import { useInventoryChecks } from '../hooks/useInventoryChecks';
 import { MovementReviewSection } from '../components/treasury/MovementReviewSection';
@@ -13,11 +12,12 @@ import { awaitedFromSuppliers, deliveryStates, operationQuantities, reservedForC
 import type { ReviewRow } from '../utils/movementReason';
 import { inventoryExpected, listBalanceCorrections, type InventoryRow } from '../utils/inventoryCheck';
 import type { InvestigatorAction } from '../utils/inventoryInvestigator';
-import { ListRow, SectionCard } from '../components/cards';
+import { HeroCard, ListRow, SectionCard } from '../components/cards';
 import { CurrencyAmount } from '../components/financial/CurrencyAmount';
 import { ArrowDownLeftIcon } from '../components/icons/ArrowDownLeftIcon';
 import { ReportButton } from '../components/reports/ReportButton';
 import { ArrowUpRightIcon } from '../components/icons/ArrowUpRightIcon';
+import { LandmarkIcon } from '../components/icons/LandmarkIcon';
 import { BanknotesIcon } from '../components/icons/BanknotesIcon';
 import { EmptyState } from '../components/ui/EmptyState';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -60,6 +60,8 @@ const MOVEMENT_LABEL_KEYS: Partial<Record<TreasuryTx['type'], string>> = {
 };
 const WALLET_LABEL_KEYS: Record<string, string> = { Caisse: 'transactions.cash', BaridiMob: 'transactions.baridi' };
 
+const MOVEMENTS_SHOWN = 5;
+
 type TresoreriePageProps = {
     caisseBalance: number;
     /** V15-2c: the owner's other dinar accounts, by id */
@@ -89,9 +91,11 @@ type TresoreriePageProps = {
     /** V7-2: the client rows (to tell which movements already reach a client) and what attaching a movement to a client opens */
     clientTransactionsDzd?: Array<{ linkedTxId?: string }>;
     onLinkMovementToClient?: (tx: TreasuryTx) => void;
+    /** V30-3: the capital is on the investors page; one row leads there */
+    onOpenInvestors?: () => void;
     [key: string]: any;
 };
-export function TresoreriePage({ caisseBalance, baridiBalance, otherCashBalances, investorBreakdown, capitalSnapshot, treasuryCards, openTreasuryCardModal, setTreasuryCardToDelete, openTreasuryBalanceEditModal, openDeliveryExpenseModal, treasuryTransactions = [], userDocRef, setAlert, portfolioStats, transactions = [], inventoryReady = true, onCorrectInventory, onInvestigate, clientTransactionsDzd = [], onLinkMovementToClient }: TresoreriePageProps) {
+export function TresoreriePage({ caisseBalance, baridiBalance, otherCashBalances, capitalSnapshot, treasuryCards, openTreasuryCardModal, setTreasuryCardToDelete, openTreasuryBalanceEditModal, openDeliveryExpenseModal, treasuryTransactions = [], userDocRef, setAlert, portfolioStats, transactions = [], inventoryReady = true, onCorrectInventory, onInvestigate, clientTransactionsDzd = [], onLinkMovementToClient, onOpenInvestors }: TresoreriePageProps) {
     const { t } = useLanguage();
     const weekdays = t('common.weekdaysNarrow') as unknown as string[];
 
@@ -162,18 +166,38 @@ export function TresoreriePage({ caisseBalance, baridiBalance, otherCashBalances
     };
     const balanceCorrections = useMemo(() => listBalanceCorrections(treasuryTransactions, transactions), [treasuryTransactions, transactions]);
 
+    // V30-3: the five latest first, the others on request.
+    const [showAllMovements, setShowAllMovements] = useState(false);
+    const shownTxs = showAllMovements ? recentTxs : recentTxs.slice(0, MOVEMENTS_SHOWN);
+
     // The treasury report: its movements and balances are fixed when the window opens.
     const [report, setReport] = useState<{ rows: ReturnType<typeof treasuryPdfRows>; balances: { caisse: number; baridi: number; accounts?: Record<string, number> } } | null>(null);
     const exportPdf = () => setReport({ rows: treasuryPdfRows(treasuryTransactions), balances: { caisse: caisseBalance, baridi: baridiBalance, accounts: otherCashBalances } });
 
     return (<div className="anim-page-in flex flex-col gap-3">
-      <CapitalOverviewCard t={t} capitalSnapshot={capitalSnapshot} investorBreakdown={investorBreakdown} showBreakdown/>
-
+      {/* V30-3: the money first. The capital is on the investors page. */}
+      <HeroCard label={t('finance.liquidity')} value={capitalSnapshot.cashTotal}/>
       <TreasurySummarySection caisseBalance={caisseBalance} baridiBalance={baridiBalance} otherCashBalances={otherCashBalances} dettesAbs={capitalSnapshot.receivables} totalAvances={capitalSnapshot.clientAdvances} openDeliveryExpenseModal={openDeliveryExpenseModal} deliveryExpenseLabel={t('delivery.addExpense') as string}/>
 
       {inventoryEnabled && (<div id="inventory" className="scroll-mt-20"><InventorySection expected={inventoryExpectedNow} checks={inventoryChecks} corrections={balanceCorrections} ready={inventoryReady} onSave={(data) => { saveInventoryCheck(data); }} onDelete={deleteInventoryCheck} onCorrect={(row) => onCorrectInventory?.(row)} treasuryTransactions={treasuryTransactions} portfolioTransactions={transactions} onInvestigate={onInvestigate}/></div>)}
 
       {movementReviewEnabled && (<div id="movement-review" className="scroll-mt-20"><MovementReviewSection treasuryTransactions={treasuryTransactions} portfolioTransactions={transactions} clientRows={clientTransactionsDzd} reasons={movementReasons} ready={inventoryReady} onWriteReason={saveMovementReason} onLinkClient={linkMovementToClient}/></div>)}
+
+      <SectionCard title={t('treasury.recentMovements')} flush actions={recentTxs.length > 0 ? <ReportButton variant="section" onClick={exportPdf}/> : undefined}>
+        {recentTxs.length === 0 ? (<EmptyState icon={<BanknotesIcon className="w-5 h-5"/>} title={t('emptyStates.mouvement.title')} subtitle={t('emptyStates.mouvement.subtitle')}/>) : shownTxs.map((tx) => {
+            const isIn = isMoneyIn(tx);
+            const amount = Number(tx.amount || 0);
+            const labelKey = MOVEMENT_LABEL_KEYS[tx.type];
+            const walletKey = tx.source ? WALLET_LABEL_KEYS[tx.source] : undefined;
+            const wallet = walletKey ? t(walletKey) : (tx.source ?? '—');
+            return (<Fragment key={tx.id}>
+                <ListRow icon={isIn ? <ArrowDownLeftIcon className="h-5 w-5"/> : <ArrowUpRightIcon className="h-5 w-5"/>} tone={isIn ? 'profit' : 'loss'} title={labelKey ? t(labelKey) : tx.type} subtitle={`${wallet} · ${tx.date}${tx.notes ? ` · ${tx.notes}` : ''}`} wrapSubtitle trailing={<CurrencyAmount value={isIn ? amount : -amount} currency="DZD" semantic="auto" size="md" decimals={0} showSign/>}/>
+              </Fragment>);
+        })}
+        {recentTxs.length > MOVEMENTS_SHOWN && (<button type="button" onClick={() => setShowAllMovements((all) => !all)} className="flex min-h-touch w-full items-center justify-center border-t border-border text-sm font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary dark:text-primary-light">
+            {showAllMovements ? t('treasury.showLess') : (t('treasury.showAllMovements') as string).replace('{n}', String(recentTxs.length))}
+          </button>)}
+      </SectionCard>
 
       {weeklyFlow.days.some((d) => d.cashIn > 0 || d.cashOut > 0) && (<SectionCard title={t('treasury.flow7Days')}>
           <div aria-hidden="true" className="flex h-20 items-end gap-1">
@@ -203,18 +227,7 @@ export function TresoreriePage({ caisseBalance, baridiBalance, otherCashBalances
 
       <TreasuryCollectionsSection treasuryCards={treasuryCards} openTreasuryCardModal={openTreasuryCardModal} setTreasuryCardToDelete={setTreasuryCardToDelete}/>
 
-      <SectionCard title={t('treasury.recentMovements')} flush actions={recentTxs.length > 0 ? <ReportButton variant="section" onClick={exportPdf}/> : undefined}>
-        {recentTxs.length === 0 ? (<EmptyState icon={<BanknotesIcon className="w-5 h-5"/>} title={t('emptyStates.mouvement.title')} subtitle={t('emptyStates.mouvement.subtitle')}/>) : recentTxs.map((tx) => {
-            const isIn = isMoneyIn(tx);
-            const amount = Number(tx.amount || 0);
-            const labelKey = MOVEMENT_LABEL_KEYS[tx.type];
-            const walletKey = tx.source ? WALLET_LABEL_KEYS[tx.source] : undefined;
-            const wallet = walletKey ? t(walletKey) : (tx.source ?? '—');
-            return (<Fragment key={tx.id}>
-                <ListRow icon={isIn ? <ArrowDownLeftIcon className="h-5 w-5"/> : <ArrowUpRightIcon className="h-5 w-5"/>} tone={isIn ? 'profit' : 'loss'} title={labelKey ? t(labelKey) : tx.type} subtitle={`${wallet} · ${tx.date}${tx.notes ? ` · ${tx.notes}` : ''}`} wrapSubtitle trailing={<CurrencyAmount value={isIn ? amount : -amount} currency="DZD" semantic="auto" size="md" decimals={0} showSign/>}/>
-              </Fragment>);
-        })}
-      </SectionCard>
+      {onOpenInvestors && (<ListRow standalone icon={<LandmarkIcon className="h-5 w-5"/>} tone="primary" title={t('treasury.capitalElsewhere') as string} subtitle={t('treasury.capitalElsewhereHint') as string} wrapSubtitle onClick={onOpenInvestors}/>)}
 
       {report && (<Suspense fallback={null}>
           <TreasuryReportDialog onClose={() => setReport(null)} rows={report.rows} balances={report.balances}/>

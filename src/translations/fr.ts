@@ -153,6 +153,10 @@ export const fr = {
         advancesHint: 'Montants payés d’avance par les clients et restant en leur faveur.',
     },
     treasury: {
+        showAllMovements: 'Voir les {n} mouvements',
+        showLess: 'Voir moins',
+        capitalElsewhere: 'Capital',
+        capitalElsewhereHint: 'L’actif net et votre capital sont dans la page Investisseurs.',
         totalCapital: 'Valeur nette du projet',
         accountsMovements: 'Comptes de trésorerie & mouvements',
         investorCapital: 'Capital des investisseurs externes',

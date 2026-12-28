@@ -153,6 +153,10 @@ export const ar = {
         advancesHint: 'مبالغ دفعها العملاء مسبقًا وتبقى رصيدًا لصالحهم.',
     },
     treasury: {
+        showAllMovements: 'عرض كل الحركات ({n})',
+        showLess: 'عرض أقل',
+        capitalElsewhere: 'رأس المال',
+        capitalElsewhereHint: 'صافي أصول المشروع ورأس مالك في صفحة المستثمرين.',
         totalCapital: 'صافي أصول المشروع',
         accountsMovements: 'حسابات الخزينة والحركات',
         investorCapital: 'رأس مال المستثمرين الخارجيين',

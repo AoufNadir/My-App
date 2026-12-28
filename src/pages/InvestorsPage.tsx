@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCard, HeroCard, StatTile, StatTileGrid } from '../components/cards';
+import { AlertCard, StatTile, StatTileGrid } from '../components/cards';
 import { BanknotesIcon } from '../components/icons/BanknotesIcon';
 import { ReportButton } from '../components/reports/ReportButton';
 import { UserPlusIcon } from '../components/icons/UserPlusIcon';
@@ -11,6 +11,7 @@ import { InvestorsListSection, investorListRows } from '../components/investors/
 import { ProfitDistributionSheet } from '../components/investors/ProfitDistributionSheet';
 import { PeriodLockCard, type PeriodLockCardProps } from '../components/investors/PeriodLockCard';
 import { Button } from '../components/ui/Button';
+import { CapitalOverviewCard } from '../components/financial/CapitalOverviewCard';
 import { CurrencyAmount } from '../components/financial/CurrencyAmount';
 import { useHeaderActionsSlot } from '../components/main/headerActionsSlot';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -113,14 +114,12 @@ export const InvestorsPage: React.FC<InvestorsPageProps> = ({ investors, capital
             {t('profitDistribution.availableToWithdraw')} : <CurrencyAmount value={wholeDzdDown(withdrawableProfit)} currency="DZD" semantic="plain" size="sm" decimals={0} className="font-semibold"/>
           </>} onAction={() => setIsDistributionOpen(true)} actionLabel={t('investors.viewPlan') as string}/>)}
 
-      <HeroCard label={t('investors.capitalInvested')} value={stats.totalCapital}/>
+      {/* V30-3: the capital card that opened Trésorerie, with how it is computed. */}
+      {capitalSnapshot && <CapitalOverviewCard t={t} capitalSnapshot={capitalSnapshot} showBreakdown/>}
       <StatTileGrid>
-        {capitalSnapshot && (<>
-            <StatTile label={t('investors.capitalProject') as string} value={capitalSnapshot.totalCapital}/>
-            <StatTile label={t('investors.capitalOwned') as string} value={managerProfitBreakdown?.actualOwnerCapital ?? capitalSnapshot.netOwnedCapital}/>
-          </>)}
+        <StatTile label={t('investors.capitalInvested') as string} value={stats.totalCapital}/>
         <StatTile label={t('investors.profitsToPay') as string} value={displayedStats.totalAvailable} semantic="auto"/>
-        <StatTile label={t('investors.managerShare') as string} value={stats.managerFee} semantic="auto"/>
+        <div className="col-span-2 grid"><StatTile label={t('investors.managerShare') as string} value={stats.managerFee} semantic="auto"/></div>
       </StatTileGrid>
 
       <InvestorsListSection investors={investors} capitalSnapshot={capitalSnapshot} managerProfitBreakdown={managerProfitBreakdown} activeCount={stats.activeCount} onOpenInvestor={onOpenInvestor} onAddInvestor={onAddInvestor} onEditInvestor={onEditInvestor} onDeleteInvestor={onDeleteInvestor} termsByInvestorId={investorTermsByInvestorId}/>
