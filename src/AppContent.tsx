@@ -12,7 +12,6 @@ import {
     BlockedScreen,
     AgentDashboardPlaceholder,
 } from './components/portal/PortalScreens';
-import { ClientPortalPage } from './pages/ClientPortalPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { UpdateBar } from './components/ui/UpdateBar';
 import { isOwnerUid } from './config/orderSystem';
@@ -20,7 +19,12 @@ import { useAccess } from './hooks/useAccess';
 import { accessState } from './utils/access';
 import { setReadOnlyReason } from './firebase';
 import { AccessBanner, PendingActivationScreen, readOnlyMessage } from './components/access/AccessScreens';
-const MainApp = lazy(() => import('./MainApp'));
+// V29-3: the app's code is asked for at once, while the sign-in is being checked, not after it (one wait less).
+const mainAppImport = import('./MainApp');
+mainAppImport.catch(() => { }); // offline or a stale version: the ErrorBoundary below shows it when the app opens
+import('./pages/DashboardPage').catch(() => { });
+const MainApp = lazy(() => mainAppImport);
+const ClientPortalPage = lazy(() => import('./pages/ClientPortalPage').then((module) => ({ default: module.ClientPortalPage })));
 export default function AppContent() {
     const { t, lang } = useLanguage();
     const [user, setUser] = useState<User | null>(null);
@@ -94,5 +98,5 @@ export default function AppContent() {
     if (profile.role === 'agent') {
         return <AgentDashboardPlaceholder uid={user.uid} />;
     }
-    return <ClientPortalPage user={user} profile={profile} />;
+    return (<ErrorBoundary key="portal"><Suspense fallback={loadingScreen}><ClientPortalPage user={user} profile={profile} /></Suspense></ErrorBoundary>);
 }

@@ -7,7 +7,7 @@ import { inventoryFixFor } from './utils/inventoryCheck';
 import { useMovementReasons } from './hooks/useMovementReasons';
 import { useSubscriptions } from './hooks/useSubscriptions';
 import { dueSubscriptions, eveningCountDue, lateRecordingsThisMonth, monthKey, smallExpensesThisMonth, type Subscription } from './utils/habits';
-import { readSmallBudget } from './components/main/HabitsSettings';
+import { readSmallBudget } from './utils/smallBudget';
 import { useDeliveries } from './hooks/useDeliveries';
 import { awaitedFromSuppliers, deliveryStates, isLate, operationQuantities, operationTimes, reservedForClients } from './utils/deferredDelivery';
 import { buildMovementReview } from './utils/movementReason';
@@ -41,10 +41,8 @@ import { ArrowRightLeftIcon } from './components/icons/ArrowRightLeftIcon';
 import { RotateCcwIcon } from './components/icons/RotateCcwIcon';
 import { AppBottomNav } from './components/main/AppNavigation';
 import { useHiddenCurrencies } from './hooks/useHiddenCurrencies';
-import { RmbTradeDialog } from './components/main/RmbTradeDialog';
 import { EXTRA_CURRENCY_CODES, TRADE_CURRENCIES, isExtraCurrency, type TradeCurrencyCode } from './currency/tradeCurrencies';
 import { buildDayClose } from './utils/dayClose';
-import { DayCloseSheet } from './components/dashboard/DayCloseSheet';
 type ExtraStock = { quantity: number; avgBuy: number; value: number };
 import { isRmbOperation, rmbTradeRows, type RmbTradeInput } from './utils/rmbTrade';
 import { CurrencyVisibilityProvider } from './contexts/CurrencyVisibilityContext';
@@ -116,6 +114,12 @@ const MainAppDialogs = React.lazy(() => import('./components/main/MainAppDialogs
 const MonthPlanSheet = React.lazy(() => import('./components/calculator/MonthPlanSheet').then((module) => ({ default: module.MonthPlanSheet })));
 const MonthlyReportDialog = React.lazy(() => import('./components/reports/documents/DocumentReportDialogs').then((module) => ({ default: module.MonthlyReportDialog })));
 const ExpensesReportDialog = React.lazy(() => import('./components/reports/documents/DocumentReportDialogs').then((module) => ({ default: module.ExpensesReportDialog })));
+// V29-3: windows that are not on screen at opening come in their own files, fetched while the app is idle (see preload).
+const loadRmbTradeDialog = () => import('./components/main/RmbTradeDialog');
+const loadDayCloseSheet = () => import('./components/dashboard/DayCloseSheet');
+const RmbTradeDialog = React.lazy(() => loadRmbTradeDialog().then((module) => ({ default: module.RmbTradeDialog })));
+const DayCloseSheet = React.lazy(() => loadDayCloseSheet().then((module) => ({ default: module.DayCloseSheet })));
+const OnboardingFlow = React.lazy(() => import('./components/onboarding/OnboardingFlow').then((module) => ({ default: module.OnboardingFlow })));
 const EMPTY_TRANSACTIONS: Tx[] = [];
 // The old Services page's assets and their clients are no longer read; the read-model builders still take them.
 const EMPTY_CLIENTS_DZD: ClientDzd[] = [];
@@ -158,7 +162,6 @@ import { absentClients, lastWeekSummary, stockForGoal } from './services/goalAle
 import { guardFindings } from './services/guardChecks';
 import { buildFullBackup, daysSinceBackup, LAST_BACKUP_KEY } from './utils/fullBackup';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
 import { openingWrites, type OpeningInput } from './utils/openingBalances';
 import { useSubscribers } from './hooks/useAccess';
 import { isOwnerUid } from './config/orderSystem';
@@ -350,7 +353,10 @@ export default function MainApp({ user }: {
         if (!isFinancialDataReady || typeof window === 'undefined' || navigator.onLine === false)
             return;
         // V18: the report fonts too, so the first client picture or PDF opens without waiting for them.
-        const preload = () => { import('./pages/TransactionsPage').catch(() => { }); import('./components/reports/reportPdf').then((m) => m.prewarmReportFonts()).catch(() => { }); };
+        const preload = () => { import('./pages/TransactionsPage').catch(() => { });
+            // V29-3: the windows of every day (sale, purchase, client operation), so the first tap opens them at once.
+            [loadRmbTradeDialog, loadDayCloseSheet, () => import('./components/main/MainAppDialogs'), () => import('./components/main/MainTransactionDialog'), () => import('./components/main/MainClientOperationsDialogs')].forEach((load) => { load().catch(() => { }); });
+            import('./components/reports/reportPdf').then((m) => m.prewarmReportFonts()).catch(() => { }); };
         if (typeof window.requestIdleCallback === 'function') {
             const idleId = window.requestIdleCallback(preload, { timeout: 5000 });
             return () => window.cancelIdleCallback(idleId);
@@ -3262,7 +3268,7 @@ export default function MainApp({ user }: {
         }
     };
     return (<AccountUsageContext.Provider value={accountUsage}><CurrencyVisibilityProvider hidden={hiddenCurrencies.hidden}><div className={`min-h-screen bg-gradient-to-br ${bgApp} transition-colors duration-300`}>
-            {showOnboarding && <OnboardingFlow userDocRef={userDocRef as never} onFinish={finishOnboarding}/>}
+            {showOnboarding && <Suspense fallback={null}><OnboardingFlow userDocRef={userDocRef as never} onFinish={finishOnboarding}/></Suspense>}
             <OfflineBanner />
             <div className="mx-auto max-w-4xl px-page-x pb-24 sm:px-4">
                     <MainHeaderBar {...{ view, setView: navigateToView, globalSearchTitle: t('common.globalSearch'), handleOpenGlobalSearch, onOpenSettings: openSettingsModal, onSignOut: handleSignOut, labels: navLabels }}/>
@@ -3276,9 +3282,9 @@ export default function MainApp({ user }: {
                 <AppBottomNav view={view} onSelect={navigateToView} labels={navLabels} onNewOperation={isFinancialDataReady ? openNewOperationMenu : undefined} onOpenSettings={openSettingsModal} onSignOut={handleSignOut} overdueCount={dashboardPageProps.overdueDebtClientCount}/>
 
                 <NewTransactionMenuDialog isOpen={isNewOperationMenuOpen} onClose={closeNewOperationMenu} t={t as (key: string) => string} openForm={(mode) => openForm(mode)} openWalletTransferModal={openWalletTransferModal} openTransferModal={openTransferModal} openAdjustmentModal={(type) => openAdjustmentModal(type)} openDeliveryExpenseModal={openDeliveryExpenseModal} openDigitalServiceModal={() => openDigitalServiceModal(null)} openPersonalWithdrawalModal={openPersonalWithdrawalModal} showUsdt={showUsdt || portfolioStats.usdt.available > 0} showEur={showEur} showRmb={showRmb} openRmb={(kind, currency = 'RMB') => openExtraTrade(kind, currency as TradeCurrencyCode)} balances={{ USDT: portfolioStats.usdt.available, EUR: portfolioStats.eur.available, ...Object.fromEntries((Object.entries(extraStocks) as Array<[string, ExtraStock]>).map(([code, stock]) => [code, stock.quantity])) }} hidden={hiddenCurrencies.hidden.filter((code) => !((extraStocks[code]?.quantity ?? 0) > 0))}/>
-                <RmbTradeDialog kind={tradeWin?.kind ?? null} currency={tradeWin?.currency ?? 'RMB'} initialSource={tradeWin?.source ?? null} onClose={() => setTradeWin(null)} onSwitch={switchTradeWindow} holdings={rmbHoldings} clientsDzd={clientsDzd} openClientModal={openClientModal} fieldBase={fieldBase} onSave={saveRmbTrade} parseAndEvaluate={parseAndEvaluate} tradeSource={rmbTradeSource}/>
+                {tradeWin && (<Suspense fallback={null}><RmbTradeDialog kind={tradeWin?.kind ?? null} currency={tradeWin?.currency ?? 'RMB'} initialSource={tradeWin?.source ?? null} onClose={() => setTradeWin(null)} onSwitch={switchTradeWindow} holdings={rmbHoldings} clientsDzd={clientsDzd} openClientModal={openClientModal} fieldBase={fieldBase} onSave={saveRmbTrade} parseAndEvaluate={parseAndEvaluate} tradeSource={rmbTradeSource}/></Suspense>)}
 
-                {dayClose && (<DayCloseSheet isOpen={isDayCloseOpen} onClose={() => setIsDayCloseOpen(false)} day={dayClose} wallets={dayCloseWallets} accountName={dayCloseAccountName} onCount={() => { setIsDayCloseOpen(false); setView('tresorerie'); }}/>)}
+                {dayClose && isDayCloseOpen && (<Suspense fallback={null}><DayCloseSheet isOpen={isDayCloseOpen} onClose={() => setIsDayCloseOpen(false)} day={dayClose} wallets={dayCloseWallets} accountName={dayCloseAccountName} onCount={() => { setIsDayCloseOpen(false); setView('tresorerie'); }}/></Suspense>)}
                 {alert && (<AppToast message={translateAlert(alert, lang, t)} tone={alertTone} closeLabel={t('common.close')} onClose={dismissAlert} actionLabel={activeAlertUndo ? (activeAlertUndo.label === 'send' ? (activeAlertUndo.name ? (lang === 'ar' ? `أرسل إلى ${activeAlertUndo.name}` : `Envoyer à ${activeAlertUndo.name}`) : (lang === 'ar' ? 'أرسل للعميل' : 'Envoyer au client')) : t('common.undo')) : undefined} onAction={activeAlertUndo ? () => { setAlert(''); activeAlertUndo.run(); } : undefined} actionIcon={activeAlertUndo?.label === 'send' ? 'share' : 'undo'}/>)}
 
 

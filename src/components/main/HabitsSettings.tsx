@@ -3,23 +3,13 @@ import { useState } from 'react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useSubscriptions } from '../../hooks/useSubscriptions';
 import { SUBSCRIPTION_WALLETS, type SubscriptionWallet } from '../../utils/habits';
+import { SMALL_BUDGET_KEY, readSmallBudget } from '../../utils/smallBudget';
 import { Button } from '../ui/Button';
 import { FormCard } from '../ui/FormCard';
 import { Trash2Icon } from '../icons/Trash2Icon';
 
 // V12-13, in the settings window: the recurring subscriptions and the monthly budget of small expenses.
 // Nothing here records money: a subscription reminds on its day, the budget only shows how much was spent.
-
-export const SMALL_BUDGET_KEY = 'app_small_expense_budget';
-export function readSmallBudget(): number {
-    try {
-        const value = Number(localStorage.getItem(SMALL_BUDGET_KEY));
-        return Number.isFinite(value) && value > 0 ? value : 0;
-    }
-    catch {
-        return 0;
-    }
-}
 
 const W = {
     fr: {

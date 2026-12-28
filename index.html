@@ -18,7 +18,8 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- V29-3: the fonts never hold the opening: the page is drawn at once, then takes its font (media="print" until loaded). -->
+  <link id="app-fonts" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" onerror="this.media='all'">
 
   <style>
     body {
@@ -33,7 +34,25 @@
 </head>
 
 <body>
-  <div id="root"></div>
+  <!-- V29-3: the app's own loading line, drawn before any code arrives instead of a white screen; React replaces it. -->
+  <div id="root"><div id="boot" style="min-height:100vh;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600"></div></div>
+  <script>
+    (function () {
+      var lang = 'fr', dark = false;
+      try {
+        lang = localStorage.getItem('app_lang') === 'ar' ? 'ar' : 'fr';
+        var theme = localStorage.getItem('app_theme');
+        dark = theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      } catch (e) { /* no storage: the default look */ }
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      if (dark) document.documentElement.classList.add('dark');
+      var boot = document.getElementById('boot');
+      boot.style.background = dark ? '#0A0F1D' : '#F8FAFC';
+      boot.style.color = dark ? '#FFFFFF' : '#111827';
+      boot.textContent = lang === 'ar' ? 'جاري تحميل التطبيق...' : "Chargement de l'application...";
+    })();
+  </script>
 
   <!-- Disable stale app caches while running the Vite dev server locally. -->
   <script>

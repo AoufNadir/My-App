@@ -211,7 +211,7 @@ export type PdfPageFooter = {
  */
 export async function renderReportPdf(sheet: HTMLElement, title: string, footer?: PdfPageFooter, onProgress?: (done: number, count: number) => void, page: PdfPageSpec = A4_PAGE): Promise<Blob> {
     if (document.fonts?.ready)
-        await document.fonts.ready;
+        { await appFontsLoaded(); await document.fonts.ready; }
     const { toCanvas } = await import('html-to-image');
     const unfreeze = freezeListColumns(sheet);
     const unrelease = releaseTableScroll(sheet);
@@ -338,9 +338,21 @@ async function renderPage(toCanvas: ToCanvas, sheet: HTMLElement, { width, rows,
 // V18 (performance): reading and embedding the fonts is the slowest part of a capture and they never change while the
 // app is open, so they are read once and kept (the same CSS goes into every picture and every PDF).
 let fontCssOnce: Promise<string | undefined> | null = null;
+// V29-3: the fonts' stylesheet no longer holds the opening (index.html loads it as media="print", then "all"). Reading the
+// fonts before it has arrived would leave every report of the session without them, so this waits for it (10 s at most).
+export async function appFontsLoaded(timeoutMs = 10_000): Promise<void> {
+    const end = Date.now() + timeoutMs;
+    while (Date.now() < end) {
+        const link = document.getElementById('app-fonts') as HTMLLinkElement | null;
+        if (!link || link.media !== 'print') return;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+}
+
 export async function sharedFontEmbedCSS(sheet: HTMLElement): Promise<string | undefined> {
     if (!fontCssOnce) {
         fontCssOnce = import('html-to-image')
+            .then(async (module) => { await appFontsLoaded(); return module; })
             .then(({ getFontEmbedCSS }) => getFontEmbedCSS(sheet, { cacheBust: false }))
             .catch((error) => { console.warn('Report fonts could not be read once:', error); fontCssOnce = null; return undefined; });
     }
@@ -360,12 +372,12 @@ export function prewarmReportFonts(): void {
         + '<span style="font-family:Inter,Cairo,Tajawal,var(--font-latin),var(--font-arabic);font-weight:700">a ب</span>';
     document.body.appendChild(probe);
     const done = () => probe.remove();
-    (document.fonts?.ready ?? Promise.resolve()).then(() => sharedFontEmbedCSS(probe)).then(done, done);
+    appFontsLoaded().then(() => document.fonts?.ready).then(() => sharedFontEmbedCSS(probe)).then(done, done);
 }
 
 export async function renderSheetImage(sheet: HTMLElement): Promise<Blob> {
     if (document.fonts?.ready)
-        await document.fonts.ready;
+        { await appFontsLoaded(); await document.fonts.ready; }
     const { toCanvas } = await import('html-to-image');
     const fontEmbedCSS = await sharedFontEmbedCSS(sheet);
     const canvas = await capture(toCanvas, sheet, {

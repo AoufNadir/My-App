@@ -1,5 +1,5 @@
 import path from 'path';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -12,6 +12,18 @@ const loadSafeEnv = (mode: string) => {
     return { ...process.env } as Record<string, string>;
   }
 };
+
+// V29-3: the page names the app's and Home's files itself, so the browser fetches them with the first one, not after it.
+const preloadHome = (): Plugin => ({
+  name: 'preload-home',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (_html, ctx) => Object.values(ctx.bundle ?? {})
+      .filter((file) => file.type === 'chunk' && (file.name === 'MainApp' || file.name === 'DashboardPage'))
+      .map((file) => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${file.fileName}` }, injectTo: 'head' as const })),
+  },
+});
 
 export default defineConfig(({ mode }) => {
   const env = loadSafeEnv(mode);
@@ -41,6 +53,8 @@ export default defineConfig(({ mode }) => {
             if (id.includes('firebase')) return 'firebaseCore';
             if (id.includes('framer-motion') || id.includes('/motion-dom/') || id.includes('/motion-utils/')) return 'motion';
             if (id.includes('recharts') || id.includes('/d3-') || id.includes('victory-vendor')) return 'charts';
+            // V29-3: what only the charts library uses goes with it, not in the files read at every opening.
+            if (/node_modules\/(@reduxjs|redux|redux-thunk|react-redux|reselect|immer|decimal\.js-light|es-toolkit|eventemitter3|use-sync-external-store|tiny-invariant|clsx)\//.test(id)) return 'charts';
             if (id.includes('jspdf') || id.includes('html2canvas')) return 'pdf';
             if (id.includes('xlsx') || id.includes('papaparse')) return 'spreadsheet';
             return 'vendor';
@@ -48,7 +62,7 @@ export default defineConfig(({ mode }) => {
         }
       }
     },
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), preloadHome()],
     define: {
       'process.env.API_KEY': JSON.stringify(geminiApiKey),
       'process.env.GEMINI_API_KEY': JSON.stringify(geminiApiKey)
