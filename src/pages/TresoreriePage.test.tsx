@@ -3,7 +3,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { TresoreriePage, treasuryPdfRows } from './TresoreriePage';
 import { computeCapitalSnapshot } from '../utils/capitalSnapshot';
-import { buildTreasuryPdf } from '../utils/pdfReports';
+import { buildTreasuryPdf } from '../testReference/pdfReports';
 import type { TreasuryTx } from '../types';
 
 // A client pays 100 000 into the Caisse, then a project expense is paid with 100 USDT. The

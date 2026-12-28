@@ -116,7 +116,7 @@ export const WRITER_COVERAGE_MATRIX: readonly WriterCoverageRow[] = [
     {
         id: 'portfolio.manual-adjustment',
         writer: 'Portfolio manual add/remove and balance edit',
-        files: ['src/hooks/useTransactionHandlers.ts', 'src/MainApp.tsx'],
+        files: ['src/hooks/useTreasuryAdjustments.ts', 'src/hooks/useBalanceEdits.ts'],
         legacyWrites: ['usdt_txs Ajout Manuel/Retrait Manuel'],
         domainSummaries: [DASHBOARD_SUMMARY, 'portfolio_summary', FINANCIAL_SUMMARY],
         dashboardFields: ['portfolio.positions', 'portfolio.costValueDzd', 'money.totalCapital', 'money.netOwnedCapital', 'recentOperations'],
@@ -128,7 +128,7 @@ export const WRITER_COVERAGE_MATRIX: readonly WriterCoverageRow[] = [
     {
         id: 'treasury.adjustment',
         writer: 'Treasury ajout/retrait and balance correction',
-        files: ['src/hooks/useTransactionHandlers.ts', 'src/MainApp.tsx'],
+        files: ['src/hooks/useTreasuryAdjustments.ts', 'src/hooks/useBalanceEdits.ts'],
         legacyWrites: ['treasury_txs Ajout/Retrait'],
         domainSummaries: [DASHBOARD_SUMMARY, 'treasury_summary', FINANCIAL_SUMMARY],
         dashboardFields: ['money.caisseBalance', 'money.baridiBalance', 'money.liquidities', 'money.totalCapital', 'money.netOwnedCapital', 'recentOperations'],
@@ -140,7 +140,7 @@ export const WRITER_COVERAGE_MATRIX: readonly WriterCoverageRow[] = [
     {
         id: 'treasury.transfer',
         writer: 'Internal transfer Caisse ↔ BaridiMob',
-        files: ['src/MainApp.tsx'],
+        files: ['src/hooks/useWalletTransfers.ts'],
         legacyWrites: ['treasury_txs Transfer'],
         domainSummaries: [DASHBOARD_SUMMARY, 'treasury_summary', FINANCIAL_SUMMARY],
         dashboardFields: ['capitalSnapshot', 'dailyOverview', 'money.caisseBalance', 'money.baridiBalance', 'money.liquidities', 'recentOperations'],
@@ -152,7 +152,7 @@ export const WRITER_COVERAGE_MATRIX: readonly WriterCoverageRow[] = [
     {
         id: 'treasury.cards',
         writer: 'Treasury card add/update/delete',
-        files: ['src/MainApp.tsx'],
+        files: ['src/hooks/useTreasuryCards.ts'],
         legacyWrites: ['treasury_cards add/update/delete'],
         domainSummaries: [DASHBOARD_SUMMARY, 'treasury_summary', FINANCIAL_SUMMARY],
         dashboardFields: ['money.treasuryCardsTotal', 'money.totalCapital', 'money.netOwnedCapital'],
@@ -176,7 +176,7 @@ export const WRITER_COVERAGE_MATRIX: readonly WriterCoverageRow[] = [
     {
         id: 'clients.transfer',
         writer: 'Client-to-client receivable/advance transfer',
-        files: ['src/hooks/useClientHandlers.ts', 'src/hooks/useTransactionHandlers.ts'],
+        files: ['src/hooks/useClientHandlers.ts', 'src/hooks/useClientTransfers.ts'],
         legacyWrites: ['paired dzd_client_txs Transfert Sortant/Entrant'],
         domainSummaries: [DASHBOARD_SUMMARY, 'clients_summary', FINANCIAL_SUMMARY],
         dashboardFields: ['money.clientReceivables', 'money.clientAdvances', 'clients.topOverdueClients', 'recentOperations'],
@@ -260,7 +260,7 @@ export const WRITER_COVERAGE_MATRIX: readonly WriterCoverageRow[] = [
     {
         id: 'project.delivery-expense',
         writer: 'Delivery/project expense from cash or asset',
-        files: ['src/hooks/useTransactionHandlers.ts'],
+        files: ['src/hooks/useProjectExpenses.ts'],
         legacyWrites: ['treasury_txs Retrait or usdt_txs Retrait Manuel'],
         domainSummaries: [DASHBOARD_SUMMARY, 'treasury_summary', 'portfolio_summary', 'investors_summary', FINANCIAL_SUMMARY],
         dashboardFields: ['financialAudit', 'money.caisseBalance', 'money.baridiBalance', 'portfolio.positions', 'portfolio.costValueDzd', 'investors.managerProfitBreakdown', 'money.investorProfits', 'money.investorLiability', 'money.totalCapital', 'money.netOwnedCapital', 'recentOperations'],
@@ -297,7 +297,7 @@ export const WRITER_COVERAGE_MATRIX: readonly WriterCoverageRow[] = [
     {
         id: 'legacy.edit-delete',
         writer: 'Current legacy edit/delete of existing financial rows',
-        files: ['src/transactionService.ts', 'src/MainApp.tsx', 'src/hooks/useDigitalServiceHandlers.ts', 'src/hooks/useInvestorHandlers.ts'],
+        files: ['src/transactionService.ts', 'src/hooks/useDeleteConfirms.ts', 'src/hooks/useDigitalServiceHandlers.ts', 'src/hooks/useInvestorHandlers.ts'],
         legacyWrites: ['delete/update main and linked legacy rows'],
         domainSummaries: [DASHBOARD_SUMMARY, 'portfolio_summary', 'treasury_summary', 'clients_summary', 'investors_summary', 'services_summary', FINANCIAL_SUMMARY],
         dashboardFields: ['capitalSnapshot', 'dailyOverview', 'financialAudit', 'portfolio.positions', 'money.caisseBalance', 'money.baridiBalance', 'money.clientReceivables', 'money.clientAdvances', 'money.investorLiability', 'services', 'recentOperations'],

@@ -10,7 +10,7 @@ import { distinctScreenNumbers } from '../testing/screenNumbers';
 import type { DebtWriteOff } from './debtWriteOffs';
 import { buildInvestorReport, investorReportFileName, prepareInvestorReportInput, type InvestorReportDateRange, type InvestorReportOperationKind, type InvestorReportSources, type PreparedInvestorReport } from './investorReport';
 import { computePamLedger } from './pamLedger';
-import { buildInvestorPdfReport } from './pdfReports';
+import { buildInvestorPdfReport } from '../testReference/pdfReports';
 
 // V3-5 moves the investor report to the client report's look. Its numbers must not move: the
 // preparation is the old handleExportInvestorReport code, and every number of the new page is the

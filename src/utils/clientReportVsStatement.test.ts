@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { ClientDzd, ClientTransactionDzd, Tx } from '../types';
 import { buildClientActivityReport, parseDayKey, reportPeriodForDates } from './clientActivityReport';
 import { toCents } from './money';
-import { buildClientPdfReport } from './pdfReports';
+import { buildClientPdfReport } from '../testReference/pdfReports';
 
 // Since V3-3 the client report is the only report sent to a client: it replaced the old statement
 // (« Relevé client »). This compares their numbers on the same client and the same dates, the old

@@ -36,10 +36,10 @@ assert.doesNotMatch(clients, /isSettlement \? null : 'cash'/);
 const investorsSrc = read('../hooks/useInvestorHandlers.ts');
 assert.match(investorsSrc, /useState<'' \| 'expense' \| 'advance'>\(''\)/, 'personal withdrawal: neither expense nor advance in advance');
 assert.match(investorsSrc, /Choisissez : dépense ou avance\./);
-const mainApp = read('../MainApp.tsx');
-assert.match(mainApp, /useState<string>\(''\);\n    const \[walletTransferDest, setWalletTransferDest\] = useState<string>\(''\);/, 'internal transfer: no wallet in advance');
-assert.doesNotMatch(mainApp, /setWalletTransferSource\('Caisse'\)/);
-assert.match(mainApp, /if \(!walletTransferSource\) \{\n            setAlert\('⚠️ Choisissez le portefeuille\.'\)/);
+const walletTransfers = read('../hooks/useWalletTransfers.ts');
+assert.match(walletTransfers, /useState<string>\(''\);\n    const \[walletTransferDest, setWalletTransferDest\] = useState<string>\(''\);/, 'internal transfer: no wallet in advance');
+assert.doesNotMatch(walletTransfers, /setWalletTransferSource\('Caisse'\)/);
+assert.match(walletTransfers, /if \(!walletTransferSource\) \{\n            setAlert\('⚠️ Choisissez le portefeuille\.'\)/);
 const distribution = read('../components/investors/ProfitDistributionSheet.tsx');
 assert.match(distribution, /useState<'' \| 'Caisse' \| 'BaridiMob'>\(''\)/, 'profit distribution: no wallet in advance');
 assert.match(distribution, /const canConfirm = !!paymentSource/);
@@ -47,5 +47,5 @@ assert.doesNotMatch(clients, /setClientPaymentStatus\(usualChannel \?\? 'cash'\)
 
 // 5. A purchase paid now needs the money in the wallet (USDT, EUR and every other currency).
 assert.match(read('../hooks/useTransactionHandlers.ts'), /a purchase paid now from the Caisse or BaridiMob needs the money/);
-assert.match(read('../MainApp.tsx'), /a purchase paid now needs the money in that wallet/);
+assert.match(read('../hooks/useExtraCurrencyTrades.ts'), /a purchase paid now needs the money in that wallet/);
 console.log('accountingTour.test: stock at its cost, no wallet chosen in advance, no purchase beyond the wallet');

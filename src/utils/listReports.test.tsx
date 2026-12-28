@@ -8,7 +8,7 @@ import { TransactionListSheet } from '../components/reports/documents/Transactio
 import { CLIENT_LIST_WORDS, INVESTOR_LIST_WORDS, TRANSACTION_LIST_WORDS } from '../components/reports/documentWords';
 import { distinctScreenNumbers } from '../testing/screenNumbers';
 import { buildClientListReport, buildInvestorListReport, buildTransactionListReport, clientListFileName, investorEntryDay, investorListFileName, transactionListFileName, type ClientListInput, type InvestorListInput, type TransactionListInput } from './listReports';
-import { buildClientListPdf, buildInvestorListPdf, buildTransactionListPdf } from './pdfReports';
+import { buildClientListPdf, buildInvestorListPdf, buildTransactionListPdf } from '../testReference/pdfReports';
 
 // V3-7 moves the client list, the investor list and the operations log to the client report's
 // look (the shared report frame, in Arabic or French). Their numbers must not move: each number of

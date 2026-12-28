@@ -59,7 +59,7 @@ const batchOf = (path: string) => {
     // The app registers the lock, and the save windows use the clear message.
     const main = readFileSync(new URL('../MainApp.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     assert.match(main, /registerStockLock\(/);
-    for (const file of ['../hooks/useTransactionHandlers.ts', '../hooks/useInvestorHandlers.ts', '../hooks/useDigitalServiceHandlers.ts']) {
+    for (const file of ['../hooks/useTransactionHandlers.ts', '../hooks/useProjectExpenses.ts', '../hooks/useTreasuryAdjustments.ts', '../hooks/useClientTransfers.ts', '../hooks/useInvestorHandlers.ts', '../hooks/useDigitalServiceHandlers.ts']) {
         const src = readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
         assert.match(src, /saveErrorAlert\(e, /, file);
     }

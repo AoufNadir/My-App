@@ -5,7 +5,7 @@ import type { Tx } from '../types';
 
 // V14-6 (owner): a project expense opens its own window to be edited, instead of « delete it and enter it again ».
 const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const handlers = read('../hooks/useTransactionHandlers.ts');
+const handlers = read('../hooks/useProjectExpenses.ts');
 assert.match(handlers, /const openEditDeliveryExpense = \(tx: TreasuryTx\)/, 'the window opens on the saved expense');
 assert.match(handlers, /setDeliveryExpenseWalletChosen\(true\)/, 'its wallet stays the one chosen then');
 assert.match(handlers, /userDocRef\.collection\('treasury_txs'\)\.doc\(editedExpense\.id\)/, 'the same expense is rewritten, not a second one');

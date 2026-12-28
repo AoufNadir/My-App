@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { buildMonthlyPdfReport } from '../src/utils/pdfReports.js';
+import { buildMonthlyPdfReport } from '../src/testReference/pdfReports.js';
 import { computePamLedger } from '../src/utils/pamLedger.js';
 import type { ClientDzd, ClientTransactionDzd, Tx } from '../src/types';
 

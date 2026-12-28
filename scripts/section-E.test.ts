@@ -22,7 +22,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
-import { buildMonthlyPdfReport, buildClientPdfReport, buildInvestorPdfReport } from '../src/utils/pdfReports.js';
+import { buildMonthlyPdfReport, buildClientPdfReport, buildInvestorPdfReport } from '../src/testReference/pdfReports.js';
 import { computePamLedger } from '../src/utils/pamLedger.js';
 import type { Tx, ClientDzd, ClientTransactionDzd, Investor, InvestorTransaction } from '../src/types';
 
@@ -329,7 +329,7 @@ test('T-E-010: globalNetProfit_addsUsdtAndEurTotalsAsDzd', () => {
 // =============================================================
 
 test('T-E-013: clientPdfReport_doesNotUseGetRealizedProfit', () => {
-    const source = readFileSync(join(projectRoot, 'src/utils/pdfReports.ts'), 'utf8').replace(/\r\n/g, '\n');
+    const source = readFileSync(join(projectRoot, 'src/testReference/pdfReports.ts'), 'utf8').replace(/\r\n/g, '\n');
     // Locate buildClientPdfReport function body (between its export and the next `export function`)
     const clientFnStart = source.indexOf('export function buildClientPdfReport');
     assert.notEqual(clientFnStart, -1, 'buildClientPdfReport must exist');
@@ -369,7 +369,7 @@ test('T-E-014: investorPdfReport_usesDerivedTotalProfit_fromInput', () => {
     assert.ok(compactHtml.includes('5000,00'), 'totalProfit 5000 must render');
     assert.ok(report.html.includes('Aucun mouvement sur cette p&eacute;riode'), 'empty investor report must render compact movement note');
     // No reference to getRealizedProfit / tx.profit in the investor report path
-    const source = readFileSync(join(projectRoot, 'src/utils/pdfReports.ts'), 'utf8').replace(/\r\n/g, '\n');
+    const source = readFileSync(join(projectRoot, 'src/testReference/pdfReports.ts'), 'utf8').replace(/\r\n/g, '\n');
     const investorFnStart = source.indexOf('export function buildInvestorPdfReport');
     assert.notEqual(investorFnStart, -1, 'buildInvestorPdfReport must exist');
     const nextExport = source.indexOf('export function', investorFnStart + 1);

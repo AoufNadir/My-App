@@ -315,7 +315,7 @@ function reconcileTransactions(rawTransactions) {
       affectedFilesLikelyResponsible: [
         'src/hooks/useTransactionHandlers.ts',
         'src/hooks/useAppData.ts',
-        'src/utils/pdfReports.ts',
+        'src/testReference/pdfReports.ts',
         'src/components/analytics/useAnalyticsViewModel.ts',
         'src/MainApp.tsx',
       ],

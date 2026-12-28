@@ -28,9 +28,9 @@ export const PO_ORDER_CASH_FLOW = 'customer_sale_receipt_only_when_prepaid' as c
  * before any global V2 cutover.
  */
 export const TREASURY_SHADOW_WRITERS: readonly TreasuryShadowWriter[] = [
-    { id: 'main.treasury-balance-edit', file: 'src/MainApp.tsx', legacyWrite: 'treasury_txs add/update/delete', shadowKinds: ['treasury_adjustment_in', 'treasury_adjustment_out'], v2Policy: FINANCIAL_TRANSACTION_V2_POLICY },
-    { id: 'main.wallet-transfer', file: 'src/MainApp.tsx', legacyWrite: 'treasury_txs add/update', shadowKinds: ['treasury_transfer'], v2Policy: FINANCIAL_TRANSACTION_V2_POLICY },
-    { id: 'main.investor-linked-transaction-delete', file: 'src/MainApp.tsx', legacyWrite: 'linked treasury_txs delete', shadowKinds: ['investor_capital_withdrawal_cash', 'investor_profit_withdrawal_cash'], v2Policy: FINANCIAL_TRANSACTION_V2_POLICY },
+    { id: 'main.treasury-balance-edit', file: 'src/hooks/useBalanceEdits.ts', legacyWrite: 'treasury_txs add/update/delete', shadowKinds: ['treasury_adjustment_in', 'treasury_adjustment_out'], v2Policy: FINANCIAL_TRANSACTION_V2_POLICY },
+    { id: 'main.wallet-transfer', file: 'src/hooks/useWalletTransfers.ts', legacyWrite: 'treasury_txs add/update', shadowKinds: ['treasury_transfer'], v2Policy: FINANCIAL_TRANSACTION_V2_POLICY },
+    { id: 'main.investor-linked-transaction-delete', file: 'src/hooks/useDeleteConfirms.ts', legacyWrite: 'linked treasury_txs delete', shadowKinds: ['investor_capital_withdrawal_cash', 'investor_profit_withdrawal_cash'], v2Policy: FINANCIAL_TRANSACTION_V2_POLICY },
     {
         id: 'main.global-reset',
         file: 'src/MainApp.tsx',
@@ -40,8 +40,8 @@ export const TREASURY_SHADOW_WRITERS: readonly TreasuryShadowWriter[] = [
     },
     { id: 'portfolio.buy-cash', file: 'src/hooks/useTransactionHandlers.ts', legacyWrite: 'treasury_txs Retrait', shadowKinds: ['portfolio_purchase_cash'], v2Policy: FINANCIAL_TRANSACTION_V2_POLICY },
     { id: 'portfolio.sell-cash', file: 'src/hooks/useTransactionHandlers.ts', legacyWrite: 'treasury_txs Ajout', shadowKinds: ['portfolio_sale_cash'], v2Policy: FINANCIAL_TRANSACTION_V2_POLICY },
-    { id: 'treasury.manual-adjustment', file: 'src/hooks/useTransactionHandlers.ts', legacyWrite: 'treasury_txs Ajout/Retrait', shadowKinds: ['treasury_adjustment_in', 'treasury_adjustment_out'], v2Policy: FINANCIAL_TRANSACTION_V2_POLICY },
-    { id: 'treasury.project-expense', file: 'src/hooks/useTransactionHandlers.ts', legacyWrite: 'treasury_txs Retrait', shadowKinds: ['project_expense_cash'], v2Policy: FINANCIAL_TRANSACTION_V2_POLICY },
+    { id: 'treasury.manual-adjustment', file: 'src/hooks/useTreasuryAdjustments.ts', legacyWrite: 'treasury_txs Ajout/Retrait', shadowKinds: ['treasury_adjustment_in', 'treasury_adjustment_out'], v2Policy: FINANCIAL_TRANSACTION_V2_POLICY },
+    { id: 'treasury.project-expense', file: 'src/hooks/useProjectExpenses.ts', legacyWrite: 'treasury_txs Retrait', shadowKinds: ['project_expense_cash'], v2Policy: FINANCIAL_TRANSACTION_V2_POLICY },
     { id: 'clients.cash-settlement', file: 'src/hooks/useClientHandlers.ts', legacyWrite: 'treasury_txs Ajout/Retrait', shadowKinds: ['client_receipt_cash', 'client_payout_cash'], v2Policy: FINANCIAL_TRANSACTION_V2_POLICY },
     { id: 'investors.personal-expense', file: 'src/hooks/useInvestorHandlers.ts', legacyWrite: 'treasury_txs Retrait', shadowKinds: ['personal_advance_cash', 'personal_expense_cash'], v2Policy: FINANCIAL_TRANSACTION_V2_POLICY },
     { id: 'investors.personal-advance-return', file: 'src/hooks/useInvestorHandlers.ts', legacyWrite: 'treasury_txs Ajout', shadowKinds: ['personal_advance_return_cash'], v2Policy: FINANCIAL_TRANSACTION_V2_POLICY },

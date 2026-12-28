@@ -24,7 +24,7 @@ assert.ok(TREASURY_SHADOW_WRITERS.length >= 18, 'The current Treasury writer inv
 assert.ok(TREASURY_SHADOW_WRITERS.every((writer) => Boolean(writer.v2Policy)), 'Every Treasury path must declare its future V2 policy.');
 for (const writer of TREASURY_SHADOW_WRITERS.filter((writer) => writer.shadowKinds.length > 0)) {
     const source = readFileSync(new URL(`../${writer.file.replace(/^src\//, '')}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-    assert.match(source, /recordTreasuryShadow/, `${writer.id} must invoke the non-blocking Shadow observer.`);
+    assert.match(source, /recordTreasury(LegacyDeletion)?Shadow/, `${writer.id} must invoke the non-blocking Shadow observer.`);
 }
 
 const globalReset = TREASURY_SHADOW_WRITERS.find((writer) => writer.id === 'main.global-reset');

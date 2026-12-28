@@ -1,24 +1,14 @@
-import { adjustmentAssetForWallet, cashAccount, cashBalanceOf, cashWalletOfAsset, isPaidNow, type PaymentChoice, paymentMethodOfStatus, walletOfStatus } from '../accounts/cashAccounts';
-import { EXTRA_CURRENCY_CODES } from '../currency/tradeCurrencies';
+import { cashAccount, isPaidNow, type PaymentChoice, paymentMethodOfStatus, walletOfStatus } from '../accounts/cashAccounts';
 import { useCallback, useRef, useState, useMemo, type MutableRefObject } from 'react';
-import { createSecondPress, expenseWarning, operationWarning } from '../services/preSaveGuard';
+import { createSecondPress, operationWarning } from '../services/preSaveGuard';
 import { db, fieldValueDelete, type FirestoreDocumentReference } from '../firebase';
 import { Tx, PortfolioStats, ClientDzd, TreasuryTx, ClientTransactionDzd, Investor, InvestorTransaction } from '../types';
-import { now, parseAndEvaluate } from '../utils';
+import { parseAndEvaluate } from '../utils';
 import { roundM } from '../utils/money';
-import {
-    adjustmentReasonBlock,
-    buildMovementReasonData,
-    isAdjustmentReasonAllowed,
-    isMeaningfulReasonNote,
-    movementReasonDocId,
-    type AdjustmentReason,
-} from '../utils/movementReason';
 import { operationStamp } from '../utils/editStamp';
 import { formatNumber } from '../pages/shared/pageFormat';
 import { applyTransactionDelete } from '../transactionService';
 import { announceDelete } from '../utils/deleteUndo';
-import { transferStamp } from '../utils/transferStamp';
 import { computePamLedger } from '../utils/pamLedger';
 import { STOCK_CHANGED_MESSAGE, StockChangedError, currentStockLockSeq, saveErrorAlert } from '../utils/stockLock';
 import { changeCreatesNegativeStock, NEGATIVE_STOCK_MESSAGE, withoutOperation, withQuantity } from '../utils/stockGuard';
@@ -28,15 +18,7 @@ import { inventoryFromLegacyPortfolioStats } from '../accounting/portfolioShadow
 import { recordClientShadow } from '../accounting/clientShadowDiagnostics';
 import { clientPositionFromLegacyRows } from '../accounting/clientShadowLegacyAdapter';
 import type { SmartSaleSnapshot } from '../services/smartPricingEngine';
-import {
-    computeProjectExpensePreview,
-    isAssetWallet,
-    isLegacyAssetWallet,
-    assetWalletStats,
-    getWalletRateToDzd,
-    isCashWallet,
-    type FinancialWallet,
-} from '../utils/digitalServiceAccounting';
+import { type FinancialWallet } from '../utils/digitalServiceAccounting';
 import { allocateProfitDeltaAtTimestamp, type ManagerFeeHistoryEntry } from './useInvestorEconomics';
 import { mustPrepareWriterReadModelDelta } from '../readModels/preparedWriterDeltas';
 import { commitLegacyWithReadModelDeltas } from '../readModels/productionSummaryWriter';
@@ -44,7 +26,10 @@ import { usualChannelOf } from '../utils/usualChannel';
 import { isClientActive } from '../utils/clientRegistry';
 import { sellHasNoPurchaseCost, UNCOSTED_STOCK_MESSAGE } from '../utils/costedStock';
 import { planBackdatedSale, resolveSaleMoment, SALE_DATE_MESSAGES, type SaleDraft } from '../utils/backdatedSale';
-import { combineClientPositionDeltas, derivePortfolioSellReadModelEconomics, transitionClientBalanceDelta, type ClientPositionDelta, type ReadModelDelta } from '../readModels/readModelDeltas';
+import { derivePortfolioSellReadModelEconomics, transitionClientBalanceDelta, type ClientPositionDelta } from '../readModels/readModelDeltas';
+import { useProjectExpenses } from './useProjectExpenses';
+import { useTreasuryAdjustments } from './useTreasuryAdjustments';
+import { useClientTransfers } from './useClientTransfers';
 interface HandlerProps {
     userDocRef: FirestoreDocumentReference;
     portfolioStats: PortfolioStats;
@@ -182,53 +167,18 @@ export function useTransactionHandlers({ userDocRef, portfolioStats, transaction
     const [notes, setNotes] = useState('');
     const [txTags, setTxTags] = useState<string[]>([]);
     const [profitPercent, setProfitPercent] = useState('');
-    const [isAdjustmentModalOpen, setIsAdjustmentModalOpen] = useState(false);
-    const [adjustmentTab, setAdjustmentTab] = useState<'add' | 'subtract'>('add');
-    const [adjustmentAsset, setAdjustmentAsset] = useState('DZD-Caisse');
-    // V13-7: a new movement starts with no direction and no wallet: the owner presses both himself (rule 11).
-    const [adjustmentTabChosen, setAdjustmentTabChosen] = useState(false);
-    const [adjustmentAssetChosen, setAdjustmentAssetChosen] = useState(false);
-    const [adjustmentAmount, setAdjustmentAmount] = useState('');
-    const [adjustmentPrice, setAdjustmentPrice] = useState('');
-    const [adjustmentNote, setAdjustmentNote] = useState('');
-    const [adjustmentClientId, setAdjustmentClientId] = useState('');
-    // V7-2: why this movement (a client, a correction...). Empty until the user chooses.
-    const [adjustmentReason, setAdjustmentReason] = useState<AdjustmentReason | ''>('');
-    const [editingTreasuryTx, setEditingTreasuryTx] = useState<TreasuryTx | null>(null);
-    const [isDeliveryExpenseModalOpen, setIsDeliveryExpenseModalOpen] = useState(false);
-    /** V14-6: the project expense being edited in its own window (null: a new one). */
-    const [editingDeliveryExpense, setEditingDeliveryExpense] = useState<TreasuryTx | null>(null);
-    const [deliveryExpenseAmount, setDeliveryExpenseAmount] = useState('');
-    const [deliveryExpenseMethod, setDeliveryExpenseMethod] = useState<DeliveryExpenseMethod>('Caisse');
-    // V13-5: the wallet is never chosen for the owner: none until he presses one (rule 11).
-    const [deliveryExpenseWalletChosen, setDeliveryExpenseWalletChosen] = useState(false);
-    const chooseDeliveryExpenseMethod = useCallback((wallet: DeliveryExpenseMethod) => {
-        setDeliveryExpenseWalletChosen(true);
-        setDeliveryExpenseMethod(wallet);
-    }, []);
-    const [deliveryExpenseDate, setDeliveryExpenseDate] = useState<string>('');
-    const [deliveryExpenseNote, setDeliveryExpenseNote] = useState('');
-    /** V12-12: who was paid (the supplier): no project expense without it */
-    const [deliveryExpensePayee, setDeliveryExpensePayee] = useState('');
-    const projectExpenseRates = useMemo(() => ({
-        usdtPma: Number(portfolioStats.usdt.avgBuy || 0),
-        eurPma: Number(portfolioStats.eur.avgBuy || 0),
-        rmbPma: Number(portfolioStats.rmb?.avgBuy || 0),
-        pmaByCurrency: Object.fromEntries(EXTRA_CURRENCY_CODES.map((code) => [code, Number((portfolioStats as Record<string, any>)[code.toLowerCase()]?.avgBuy || 0)])),
-    }), [portfolioStats]);
-    const deliveryExpensePreview = useMemo(() => {
-        const amount = parseAndEvaluate(deliveryExpenseAmount);
-        if (!Number.isFinite(amount)) return null;
-        if (!deliveryExpenseWalletChosen) return null;
-        return computeProjectExpensePreview({
-            wallet: deliveryExpenseMethod,
-            amount,
-            rates: projectExpenseRates,
-        });
-    }, [deliveryExpenseAmount, deliveryExpenseMethod, projectExpenseRates, deliveryExpenseWalletChosen]);
     const getPortfolioAssetStats = (currency: PortfolioCurrency) => (currency === 'USDT' ? portfolioStats.usdt : portfolioStats.eur);
     const getPortfolioInventory = (currency: PortfolioCurrency) => inventoryFromLegacyPortfolioStats(portfolioStats, currency);
     const getPortfolioRemovalCost = (currency: PortfolioCurrency, quantity: number) => roundM(getPortfolioAssetStats(currency).avgBuy * quantity);
+    const {
+        adjustmentAsset, adjustmentReason, isAdjustmentModalOpen, setIsAdjustmentModalOpen, adjustmentTab, setAdjustmentTab,
+        setAdjustmentAsset, adjustmentTabChosen, setAdjustmentTabChosen, adjustmentAssetChosen, setAdjustmentAssetChosen, adjustmentAmount,
+        setAdjustmentAmount, adjustmentPrice, setAdjustmentPrice, adjustmentNote, setAdjustmentNote, adjustmentClientId,
+        setAdjustmentClientId, setAdjustmentReason, editingTreasuryTx, setEditingTreasuryTx, handleGlobalAdjustment, openAdjustmentModal,
+    } = useTreasuryAdjustments({
+        clientTransactionsDzd, clientsDzd, getPortfolioInventory, getPortfolioRemovalCost, isSaving, offerSendToClient, portfolioStats,
+        setAlert, setIsSaving, setSelectedClientId, setView, treasuryStats, userDocRef,
+    });
     const activeClientTodayDelta = (clientId: string, timestamp: number) => {
         if (!clientId || clientId === 'none')
             return 0;
@@ -282,6 +232,16 @@ export function useTransactionHandlers({ userDocRef, portfolioStats, transaction
             ownerProfitAllTimeDelta: ownerProfitDzd,
         };
     };
+    const {
+        isDeliveryExpenseModalOpen, setIsDeliveryExpenseModalOpen, editingDeliveryExpense, deliveryExpenseAmount, setDeliveryExpenseAmount,
+        deliveryExpenseMethod, deliveryExpenseWalletChosen, chooseDeliveryExpenseMethod, deliveryExpenseDate, setDeliveryExpenseDate,
+        deliveryExpenseNote, setDeliveryExpenseNote, deliveryExpensePayee, setDeliveryExpensePayee, deliveryExpensePreview,
+        openEditDeliveryExpense, openDeliveryExpenseModal, closeDeliveryExpenseModal, handleSaveDeliveryExpense,
+    } = useProjectExpenses({
+        getPortfolioInventory, getPortfolioRemovalCost, investorTransactions, investors, isSaving, managerFeeHistory, managerFeePercentage,
+        periodProfitDeltas, personalExpenses, portfolioStats, secondPress, setAlert, setIsSaving, transactions, treasuryStats,
+        treasuryTransactions, userDocRef,
+    });
     const usdtFromEurCalc = useMemo(() => {
         const eurQty = parseAndEvaluate(buyEurForUsdtAmount);
         const eurPrice = parseAndEvaluate(eurDzdPrice);
@@ -1429,275 +1389,6 @@ export function useTransactionHandlers({ userDocRef, portfolioStats, transaction
         await executeSell(fingerprint);
     };
     const cancelCreditRisk = () => setPendingCreditRisk(null);
-    const handleGlobalAdjustment = async () => {
-        if (!adjustmentTabChosen || !adjustmentAssetChosen) {
-            setAlert('⚠️ Choisissez l’entrée ou la sortie, puis le portefeuille.');
-            return;
-        }
-        const amountNum = parseAndEvaluate(adjustmentAmount);
-        if (isNaN(amountNum) || amountNum <= 0) {
-            setAlert('⚠️ Montant invalide.');
-            return;
-        }
-        // V7-2: every movement typed by hand says why. Only a client reason carries a client; the window
-        // already refuses Save in these cases, this is the same rule once more where the money is written.
-        const isCashAdjustment = cashWalletOfAsset(adjustmentAsset) !== null; // V15-2c: any dinar account
-        const adjustedClientId = isCashAdjustment && adjustmentReason === 'client' ? adjustmentClientId : '';
-        const reasonBlock = isAdjustmentReasonAllowed(adjustmentAsset, adjustmentTab, adjustmentReason)
-            ? adjustmentReasonBlock({ reason: adjustmentReason, clientId: adjustedClientId, note: adjustmentNote })
-            : 'reason';
-        if (reasonBlock) {
-            setAlert(reasonBlock === 'client' ? '⚠️ Choisissez le client.' : reasonBlock === 'note' ? '⚠️ Écrivez la raison du mouvement.' : '⚠️ Choisissez la raison du mouvement.');
-            return;
-        }
-        const epsilon = 0.005;
-        // When editing an existing subtract adjustment on the same wallet, restore
-        // its old effect before checking affordability — otherwise the balance
-        // already reflects the old withdrawal and a valid same-or-larger edit gets
-        // wrongly rejected. Mirrors the compensation pattern used for investor and
-        // personal withdrawal edits.
-        const oldSubtractAmountOnWallet = (wallet: 'Caisse' | 'BaridiMob') =>
-            editingTreasuryTx
-                && (editingTreasuryTx.type === 'Retrait' || editingTreasuryTx.type === 'Adjustment (-)')
-                && editingTreasuryTx.source === wallet
-                ? Number(editingTreasuryTx.amount || 0)
-                : 0;
-        if (adjustmentTab === 'subtract') {
-            if (adjustmentAsset === 'USDT' && amountNum > (portfolioStats.usdt.available + epsilon)) {
-                setAlert('⚠️ Solde USDT insuffisant.');
-                return;
-            }
-            if (adjustmentAsset === 'EUR' && amountNum > (portfolioStats.eur.available + epsilon)) {
-                setAlert('⚠️ Solde EUR insuffisant.');
-                return;
-            }
-            const adjustedWallet = cashWalletOfAsset(adjustmentAsset);
-            if (adjustedWallet && amountNum > (cashBalanceOf(treasuryStats, adjustedWallet) + oldSubtractAmountOnWallet(adjustedWallet as 'Caisse') + epsilon)) {
-                setAlert(`⚠️ Solde ${adjustedWallet === 'Caisse' || adjustedWallet === 'BaridiMob' ? adjustedWallet : cashAccount(adjustedWallet).name} insuffisant.`);
-                return;
-            }
-        }
-        if (isSaving)
-            return;
-        setIsSaving(true);
-        try {
-            const batch = db.batch();
-            const stamp = now();
-            const readModelDeltas: ReadModelDelta[] = [];
-            if (adjustmentAsset === 'USDT' || adjustmentAsset === 'EUR') {
-                const type = adjustmentTab === 'add' ? 'Ajout Manuel' : 'Retrait Manuel';
-                const priceNum = parseAndEvaluate(adjustmentPrice);
-                const txData: any = {
-                    timestamp: stamp.timestamp, type, currency: adjustmentAsset,
-                    quantity: roundM(amountNum), date: stamp.date, time: stamp.time,
-                    notes: adjustmentNote || 'Ajustement Manuel'
-                };
-                if (priceNum > 0) {
-                    txData.price = priceNum;
-                    txData.total = Number((amountNum * priceNum).toFixed(2));
-                }
-                const txRef = userDocRef.collection('usdt_txs').doc();
-                batch.set(txRef, txData);
-                if (adjustmentReason === 'other') {
-                    // The reason in words sits beside the movement, in a collection that holds no money.
-                    const reasonData = buildMovementReasonData('crypto', txRef.id, adjustmentNote, stamp.timestamp, 'adjustment');
-                    if (reasonData)
-                        batch.set(userDocRef.collection('movement_reasons').doc(movementReasonDocId('crypto', txRef.id)), reasonData);
-                }
-                readModelDeltas.push(mustPrepareWriterReadModelDelta('portfolio.manual-adjustment', {
-                    operationId: `legacy:portfolio.manual-adjustment:${txRef.id}`,
-                    effectiveAt: stamp.timestamp,
-                    payload: { type: 'global_portfolio_adjustment', txId: txRef.id, asset: adjustmentAsset, amount: amountNum, price: priceNum, direction: adjustmentTab },
-                    affectedSummaries: ['dashboard_summary', 'portfolio_summary', 'financial_summary'],
-                    portfolio: {
-                        [adjustmentAsset]: {
-                            quantityDelta: adjustmentTab === 'add' ? roundM(amountNum) : -roundM(amountNum),
-                            costBasisDeltaDzd: adjustmentTab === 'add'
-                                ? Number((amountNum * Math.max(0, priceNum)).toFixed(2))
-                                : -getPortfolioRemovalCost(adjustmentAsset, roundM(amountNum)),
-                        },
-                    },
-                    recentOperation: {
-                        operationId: `legacy:portfolio.manual-adjustment:${txRef.id}`,
-                        source: 'legacy',
-                        type: `Ajustement ${adjustmentAsset}`,
-                        effectiveAt: stamp.timestamp,
-                    },
-                }));
-            }
-            else {
-                const type = adjustmentTab === 'add' ? 'Ajout' : 'Retrait';
-                const source = cashWalletOfAsset(adjustmentAsset) ?? 'Caisse';
-                const note = adjustmentNote || 'Ajustement Trésorerie';
-                const clientTxType = adjustmentTab === 'add' ? 'Règlement Reçu' : 'Paiement Effectué';
-                const clientAmount = adjustmentTab === 'add' ? amountNum : -amountNum;
-                // The client page saves how the client paid on his row; so does this window (V7-1), which
-                // lets the client reports word a BaridiMob or cash payment the same whichever way it was recorded.
-                const clientPaymentMethod = source === 'Caisse' ? 'Espèces' : 'BaridiMob';
-                if (editingTreasuryTx) {
-                    const linkedAdjustmentClientTx = clientTransactionsDzd.find((tx) => tx.linkedTxId === editingTreasuryTx.id && tx.origin === 'adjustment');
-                    const linkedTimestamp = editingTreasuryTx.timestamp || stamp.timestamp;
-                    const linkedDate = editingTreasuryTx.date || stamp.date;
-                    const linkedTime = editingTreasuryTx.time || stamp.time;
-                    batch.update(userDocRef.collection('treasury_txs').doc(editingTreasuryTx.id), {
-                        type, source, amount: amountNum, notes: note
-                    });
-                    if (adjustmentReason === 'other') {
-                        const reasonData = buildMovementReasonData('treasury', editingTreasuryTx.id, adjustmentNote, stamp.timestamp, 'adjustment');
-                        if (reasonData)
-                            batch.set(userDocRef.collection('movement_reasons').doc(movementReasonDocId('treasury', editingTreasuryTx.id)), reasonData);
-                    }
-                    if (linkedAdjustmentClientTx && adjustedClientId) {
-                        batch.update(userDocRef.collection('dzd_client_txs').doc(linkedAdjustmentClientTx.id), {
-                            clientId: adjustedClientId,
-                            timestamp: linkedTimestamp,
-                            date: linkedDate,
-                            time: linkedTime,
-                            montant: clientAmount,
-                            type: clientTxType,
-                            paymentMethod: clientPaymentMethod,
-                            notes: `${note} (${source})`
-                        });
-                    }
-                    else if (linkedAdjustmentClientTx) {
-                        batch.delete(userDocRef.collection('dzd_client_txs').doc(linkedAdjustmentClientTx.id));
-                    }
-                    else if (adjustedClientId) {
-                        batch.set(userDocRef.collection('dzd_client_txs').doc(), {
-                            clientId: adjustedClientId, timestamp: linkedTimestamp,
-                            date: linkedDate, time: linkedTime, montant: clientAmount,
-                            type: clientTxType, paymentMethod: clientPaymentMethod, notes: `${note} (${source})`,
-                            linkedTxId: editingTreasuryTx.id, origin: 'adjustment'
-                        });
-                    }
-                }
-                else {
-                    const treasuryTxRef = userDocRef.collection('treasury_txs').doc();
-                    batch.set(treasuryTxRef, { timestamp: stamp.timestamp, date: stamp.date, time: stamp.time, type, source, amount: amountNum, notes: note });
-                    if (adjustmentReason === 'other') {
-                        const reasonData = buildMovementReasonData('treasury', treasuryTxRef.id, adjustmentNote, stamp.timestamp, 'adjustment');
-                        if (reasonData)
-                            batch.set(userDocRef.collection('movement_reasons').doc(movementReasonDocId('treasury', treasuryTxRef.id)), reasonData);
-                    }
-                    readModelDeltas.push(mustPrepareWriterReadModelDelta('treasury.adjustment', {
-                        operationId: `legacy:treasury.adjustment:${treasuryTxRef.id}`,
-                        effectiveAt: stamp.timestamp,
-                        payload: { type: 'global_treasury_adjustment', txId: treasuryTxRef.id, source, amount: amountNum, direction: adjustmentTab },
-                        affectedSummaries: ['dashboard_summary', 'treasury_summary', 'financial_summary'],
-                        wallets: { [source]: adjustmentTab === 'add' ? amountNum : -amountNum },
-                        recentOperation: {
-                            operationId: `legacy:treasury.adjustment:${treasuryTxRef.id}`,
-                            source: 'legacy',
-                            type: 'Ajustement trésorerie',
-                            effectiveAt: stamp.timestamp,
-                        },
-                    }));
-                    if (adjustedClientId) {
-                        const client = clientsDzd.find(c => c.id === adjustedClientId);
-                        if (client) {
-                            const clientTxRef = userDocRef.collection('dzd_client_txs').doc();
-                            batch.set(clientTxRef, {
-                                clientId: adjustedClientId, timestamp: stamp.timestamp,
-                                date: stamp.date, time: stamp.time, montant: clientAmount,
-                                type: clientTxType, paymentMethod: clientPaymentMethod, notes: `${note} (${source})`,
-                                linkedTxId: treasuryTxRef.id, origin: 'adjustment'
-                            });
-                            const beforeBalance = clientPositionFromLegacyRows(clientTransactionsDzd, adjustedClientId, stamp.timestamp).balanceDzd;
-                            readModelDeltas.push(mustPrepareWriterReadModelDelta('clients.initial-adjustment-remise', {
-                                operationId: `legacy:clients.initial-adjustment-remise:${clientTxRef.id}`,
-                                effectiveAt: stamp.timestamp,
-                                payload: { type: 'linked_treasury_client_adjustment', txId: clientTxRef.id, treasuryTxId: treasuryTxRef.id, clientId: adjustedClientId, amount: clientAmount },
-                                affectedSummaries: ['dashboard_summary', 'clients_summary', 'financial_summary'],
-                                clients: transitionClientBalanceDelta(beforeBalance, beforeBalance + clientAmount),
-                                recentOperation: {
-                                    operationId: `legacy:clients.initial-adjustment-remise:${clientTxRef.id}`,
-                                    source: 'legacy',
-                                    type: clientTxType,
-                                    effectiveAt: stamp.timestamp,
-                                },
-                            }));
-                        }
-                    }
-                }
-            }
-            if (adjustmentAsset === 'DZD-Caisse' || adjustmentAsset === 'DZD-Baridi') { // diagnostics: the two built-in accounts only
-                const wallet = adjustmentAsset === 'DZD-Caisse' ? 'Caisse' : 'BaridiMob';
-                const kind = adjustmentTab === 'add' ? 'treasury_adjustment_in' : 'treasury_adjustment_out';
-                recordTreasuryShadow({
-                    operationId: `shadow:treasury-adjustment:${editingTreasuryTx?.id || stamp.timestamp}`,
-                    actorUid: userDocRef.id,
-                    effectiveAt: stamp.timestamp,
-                    kind,
-                    wallet,
-                    amountDzd: amountNum,
-                }, [{ type: adjustmentTab === 'add' ? 'Ajout' : 'Retrait', source: wallet, amount: amountNum }]);
-                if (!editingTreasuryTx && adjustedClientId) {
-                    const clientAmount = adjustmentTab === 'add' ? amountNum : -amountNum;
-                    recordClientShadow({
-                        operationId: `shadow:client-linked-cash-adjustment:${adjustedClientId}:${stamp.timestamp}`,
-                        actorUid: userDocRef.id,
-                        effectiveAt: stamp.timestamp,
-                        kind: adjustmentTab === 'add' ? 'client_cash_receipt' : 'client_cash_payout',
-                        clientId: adjustedClientId,
-                        amountDzd: amountNum,
-                        positionBefore: clientPositionFromLegacyRows(clientTransactionsDzd, adjustedClientId, stamp.timestamp),
-                        wallet,
-                    }, {
-                        clientDeltas: { [adjustedClientId]: clientAmount },
-                        cashDeltasDzd: { [wallet]: adjustmentTab === 'add' ? amountNum : -amountNum },
-                    });
-                }
-            }
-            else if (adjustmentAsset === 'USDT' || adjustmentAsset === 'EUR') {
-                const currency = adjustmentAsset;
-                const quantity = roundM(amountNum);
-                const price = parseAndEvaluate(adjustmentPrice);
-                const valueDzd = roundM(quantity * price);
-                const isAddition = adjustmentTab === 'add';
-                recordPortfolioShadow(isAddition ? {
-                    operationId: `shadow:portfolio-adjustment:${stamp.timestamp}:${currency}`,
-                    actorUid: userDocRef.id,
-                    effectiveAt: stamp.timestamp,
-                    kind: 'portfolio_manual_add',
-                    currency,
-                    quantity,
-                    inventoryBefore: getPortfolioInventory(currency),
-                    valueDzd,
-                } : {
-                    operationId: `shadow:portfolio-adjustment:${stamp.timestamp}:${currency}`,
-                    actorUid: userDocRef.id,
-                    effectiveAt: stamp.timestamp,
-                    kind: 'portfolio_manual_remove',
-                    currency,
-                    quantity,
-                    inventoryBefore: getPortfolioInventory(currency),
-                }, {
-                    quantityDeltas: { [currency]: isAddition ? quantity : -quantity },
-                    costBasisDeltasDzd: { [currency]: isAddition ? valueDzd : -getPortfolioRemovalCost(currency, quantity) },
-                    ...(isAddition && price <= 0 ? { warnings: ['Legacy manual addition has no DZD value and cannot become a balanced V2 posting.'] } : {}),
-                });
-            }
-            await commitLegacyWithReadModelDeltas({ userDocRef, batch, deltas: editingTreasuryTx ? [] : readModelDeltas });
-            // V25-2: a movement for a client (he paid, or was paid) offers « Envoyer au client ».
-            const adjustedClient = adjustmentClientId && adjustmentClientId !== 'none' ? clientsDzd.find((c) => c.id === adjustmentClientId) : undefined;
-            if (adjustedClient && offerSendToClient) offerSendToClient('✅ Ajustement enregistré.', adjustedClient);
-            else setAlert('✅ Ajustement enregistré.');
-            setIsAdjustmentModalOpen(false);
-            if (adjustedClientId) {
-                setTimeout(() => {
-                    setSelectedClientId(adjustedClientId);
-                    setView('dzd');
-                }, 100);
-            }
-        }
-        catch (e) {
-            console.error(e);
-            setAlert(saveErrorAlert(e, '❌ Erreur lors de l’ajustement.'));
-        }
-        finally {
-            setIsSaving(false);
-        }
-    };
     const handleDeleteTx = async (txId: string, type: 'usdt_tx' | 'client_tx' | 'treasury_tx' | 'asset_tx') => {
         if (type === 'usdt_tx' && changeCreatesNegativeStock(transactions, withoutOperation(transactions, txId))) {
             setAlert(`❌ ${NEGATIVE_STOCK_MESSAGE}`);
@@ -1719,486 +1410,15 @@ export function useTransactionHandlers({ userDocRef, portfolioStats, transaction
             setIsSaving(false);
         }
     };
-    const openAdjustmentModal = (type: 'add' | 'subtract' = 'add', txToEdit: TreasuryTx | null = null) => {
-        setAdjustmentTab(type);
-        setAdjustmentTabChosen(Boolean(txToEdit));
-        setAdjustmentAssetChosen(Boolean(txToEdit));
-        setEditingTreasuryTx(txToEdit);
-        setAdjustmentPrice('');
-        if (txToEdit) {
-            const linkedAdjustmentClientTx = clientTransactionsDzd.find((tx) => tx.linkedTxId === txToEdit.id && tx.origin === 'adjustment');
-            setAdjustmentAmount(txToEdit.amount.toString());
-            setAdjustmentAsset(adjustmentAssetForWallet(String(txToEdit.source || 'Caisse')));
-            setAdjustmentNote(txToEdit.notes || '');
-            setAdjustmentClientId(linkedAdjustmentClientTx?.clientId || '');
-            // V7-2: a movement already tied to a client keeps that reason; one whose note says something
-            // is a written reason; the rest has to be given a reason now.
-            setAdjustmentReason(linkedAdjustmentClientTx ? 'client' : isMeaningfulReasonNote(txToEdit.notes) ? 'other' : '');
-        }
-        else {
-            setAdjustmentAmount('');
-            setAdjustmentNote('');
-            setAdjustmentAsset('DZD-Caisse');
-            setAdjustmentClientId('');
-            setAdjustmentReason('');
-        }
-        setIsAdjustmentModalOpen(true);
-    };
-    const isoDay = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    /** V14-6 (owner): a project expense opens its own window, filled with what was saved; its wallet stays as chosen then. */
-    const openEditDeliveryExpense = (tx: TreasuryTx) => {
-        const saved = tx as TreasuryTx & { expenseWallet?: DeliveryExpenseMethod; originalAmount?: number; payee?: string };
-        setEditingDeliveryExpense(tx);
-        setDeliveryExpenseAmount(String(saved.originalAmount ?? tx.amount ?? ''));
-        setDeliveryExpenseMethod((saved.expenseWallet ?? tx.source ?? 'Caisse') as DeliveryExpenseMethod);
-        setDeliveryExpenseWalletChosen(true);
-        setDeliveryExpenseDate(isoDay(new Date(Number(tx.timestamp) || Date.now())));
-        setDeliveryExpenseNote(tx.notes && tx.notes !== 'Frais du projet' ? tx.notes : '');
-        setDeliveryExpensePayee(saved.payee ?? '');
-        setIsDeliveryExpenseModalOpen(true);
-    };
-    const openDeliveryExpenseModal = () => {
-        const isoToday = isoDay(new Date());
-        setEditingDeliveryExpense(null);
-        setDeliveryExpenseAmount('');
-        setDeliveryExpenseMethod('Caisse');
-        setDeliveryExpenseWalletChosen(false);
-        setDeliveryExpenseDate(isoToday);
-        setDeliveryExpenseNote('');
-        setDeliveryExpensePayee('');
-        setIsDeliveryExpenseModalOpen(true);
-    };
-    const closeDeliveryExpenseModal = () => {
-        setIsDeliveryExpenseModalOpen(false);
-        setEditingDeliveryExpense(null);
-    };
-    const handleSaveDeliveryExpense = async () => {
-        if (!deliveryExpenseWalletChosen) {
-            setAlert('⚠️ Choisissez le portefeuille.');
-            return;
-        }
-        const amountNum = roundM(parseAndEvaluate(deliveryExpenseAmount));
-        if (isNaN(amountNum) || amountNum <= 0) {
-            setAlert('⚠️ Montant invalide.');
-            return;
-        }
-        const payee = deliveryExpensePayee.trim();
-        if (payee.length < 2)
-            return;
-        if (isAssetWallet(deliveryExpenseMethod)) {
-            const rate = getWalletRateToDzd(deliveryExpenseMethod, projectExpenseRates);
-            if (rate <= 0) {
-                setAlert(`⚠️ PMA ${deliveryExpenseMethod} indisponible.`);
-                return;
-            }
-        }
-        const epsilon = 0.005;
-        const availableBalance = isCashWallet(deliveryExpenseMethod)
-            ? cashBalanceOf(treasuryStats, deliveryExpenseMethod) // V15-2c: any dinar account
-            : isAssetWallet(deliveryExpenseMethod)
-                    ? assetWalletStats(portfolioStats, deliveryExpenseMethod).available
-                    : 0;
-        const editedExpense = editingDeliveryExpense as (TreasuryTx & { expenseWallet?: string; originalAmount?: number; recordedAt?: number }) | null;
-        // On an edit, what this expense already took from the same wallet comes back first.
-        const givenBack = editedExpense && (editedExpense.expenseWallet ?? editedExpense.source) === deliveryExpenseMethod
-            ? Number(editedExpense.originalAmount ?? editedExpense.amount ?? 0)
-            : 0;
-        if (amountNum > availableBalance + givenBack + epsilon) {
-            setAlert(`⚠️ Solde ${deliveryExpenseMethod} insuffisant.`);
-            return;
-        }
-        const preview = computeProjectExpensePreview({
-            wallet: deliveryExpenseMethod,
-            amount: amountNum,
-            rates: projectExpenseRates,
-        });
-        const expenseWarn = expenseWarning({ origin: 'delivery_expense', amount: Number(preview.amountDzd) || amountNum, timestamp: Date.now(), history: treasuryTransactions.map((tx) => ({ id: tx.id, origin: tx.origin, amount: Number(tx.amount) || 0, timestamp: Number(tx.timestamp) || 0 })), editingId: editedExpense?.id });
-        if (!secondPress.check(expenseWarn, `project|${amountNum}|${deliveryExpenseMethod}`, setAlert))
-            return;
-        if (isSaving)
-            return;
-        setIsSaving(true);
-        try {
-            let timestamp = Date.now();
-            let dateStr = '';
-            let timeStr = '';
-            if (deliveryExpenseDate) {
-                const [y, m, d] = deliveryExpenseDate.split('-').map(Number);
-                if (y && m && d) {
-                    const picked = new Date();
-                    const isToday = picked.getFullYear() === y &&
-                        picked.getMonth() + 1 === m &&
-                        picked.getDate() === d;
-                    if (isToday) {
-                        const nowStamp = now();
-                        timestamp = nowStamp.timestamp;
-                        dateStr = nowStamp.date;
-                        timeStr = nowStamp.time;
-                    }
-                    else {
-                        const customDate = new Date(y, m - 1, d, 12, 0, 0);
-                        timestamp = customDate.getTime();
-                        dateStr = customDate.toLocaleDateString('fr-FR');
-                        timeStr = customDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-                    }
-                }
-            }
-            if (editedExpense && deliveryExpenseDate === isoDay(new Date(Number(editedExpense.timestamp) || 0))) {
-                // V14-6: an edit keeps the expense's own moment when its day is not changed.
-                timestamp = Number(editedExpense.timestamp);
-                dateStr = editedExpense.date;
-                timeStr = editedExpense.time;
-            }
-            if (!dateStr) {
-                const nowStamp = now();
-                timestamp = nowStamp.timestamp;
-                dateStr = nowStamp.date;
-                timeStr = nowStamp.time;
-            }
-            const expenseRef = editedExpense
-                ? userDocRef.collection('treasury_txs').doc(editedExpense.id)
-                : userDocRef.collection('treasury_txs').doc();
-            const batch = db.batch();
-            if (editedExpense) {
-                // The old wallet leg (USDT, EUR, RMB…) goes, the new one is written below: one expense, one leg.
-                for (const leg of transactions.filter((tx) => tx.linkedTxId === editedExpense.id && tx.origin === 'delivery_expense'))
-                    batch.delete(userDocRef.collection('usdt_txs').doc(leg.id));
-            }
-            batch.set(expenseRef, {
-                timestamp,
-                date: dateStr,
-                time: timeStr,
-                type: 'Retrait',
-                ...(isCashWallet(deliveryExpenseMethod) ? { source: deliveryExpenseMethod } : {}),
-                amount: preview.amountDzd,
-                notes: deliveryExpenseNote.trim() || 'Frais du projet',
-                payee,
-                recordedAt: editedExpense?.recordedAt ?? Date.now(),
-                ...(editedExpense ? { editedAt: Date.now() } : {}),
-                origin: 'delivery_expense',
-                expenseWallet: deliveryExpenseMethod,
-                expenseCurrency: preview.currency,
-                originalAmount: amountNum,
-                conversionRateToDzd: preview.rateToDzd,
-                amountDzd: preview.amountDzd,
-            });
-            if (isAssetWallet(deliveryExpenseMethod)) {
-                batch.set(userDocRef.collection('usdt_txs').doc(), {
-                    timestamp,
-                    date: dateStr,
-                    time: timeStr,
-                    type: 'Retrait Manuel',
-                    currency: deliveryExpenseMethod,
-                    quantity: amountNum,
-                    price: preview.rateToDzd,
-                    total: preview.amountDzd,
-                    notes: deliveryExpenseNote.trim() || 'Frais du projet',
-                    payee,
-                    linkedTxId: expenseRef.id,
-                    linkedProjectExpenseTxId: expenseRef.id,
-                    origin: 'delivery_expense',
-                });
-            }
-            if (editedExpense) {
-                // The diagnostic shadows follow new operations only; an edit rewrites the saved rows.
-            }
-            else if (isCashWallet(deliveryExpenseMethod)) {
-                recordTreasuryShadow({
-                    operationId: `shadow:project-expense:${expenseRef.id}`,
-                    actorUid: userDocRef.id,
-                    effectiveAt: timestamp,
-                    kind: 'project_expense_cash',
-                    wallet: deliveryExpenseMethod,
-                    amountDzd: preview.amountDzd,
-                }, [{ type: 'Retrait', source: deliveryExpenseMethod, amount: preview.amountDzd }]);
-            }
-            else if (isLegacyAssetWallet(deliveryExpenseMethod)) {
-                const currency = deliveryExpenseMethod;
-                recordPortfolioShadow({
-                    operationId: `shadow:project-expense-asset:${expenseRef.id}`,
-                    actorUid: userDocRef.id,
-                    effectiveAt: timestamp,
-                    kind: 'portfolio_project_expense_asset',
-                    currency,
-                    quantity: amountNum,
-                    inventoryBefore: getPortfolioInventory(currency),
-                }, {
-                    quantityDeltas: { [currency]: -amountNum },
-                    costBasisDeltasDzd: { [currency]: -getPortfolioRemovalCost(currency, amountNum) },
-                });
-            }
-            const allocation = allocateProfitDeltaAtTimestamp({
-                investors,
-                investorTransactions,
-                treasuryTransactions,
-                personalExpenses,
-                managerFeePercentage,
-                managerFeeHistory,
-                projectProfitDzd: -preview.amountDzd,
-                timestamp,
-            });
-            const readModelDelta = mustPrepareWriterReadModelDelta('project.delivery-expense', {
-                operationId: `legacy:project.delivery-expense:${expenseRef.id}`,
-                effectiveAt: timestamp,
-                payload: {
-                    type: 'project_delivery_expense',
-                    txId: expenseRef.id,
-                    wallet: deliveryExpenseMethod,
-                    originalAmount: amountNum,
-                    amountDzd: preview.amountDzd,
-                    allocation,
-                },
-                affectedSummaries: ['dashboard_summary', 'treasury_summary', 'portfolio_summary', 'investors_summary', 'financial_summary'],
-                wallets: isCashWallet(deliveryExpenseMethod) ? { [deliveryExpenseMethod]: -preview.amountDzd } : undefined,
-                portfolio: isLegacyAssetWallet(deliveryExpenseMethod)
-                    ? { [deliveryExpenseMethod]: { quantityDelta: -amountNum, costBasisDeltaDzd: -getPortfolioRemovalCost(deliveryExpenseMethod, amountNum) } }
-                    : undefined,
-                deliveryExpensesDelta: preview.amountDzd,
-                investors: {
-                    externalInvestorProfitsDelta: allocation.externalInvestorProfitsDeltaDzd,
-                    investorLiabilityDelta: allocation.investorLiabilityDeltaDzd,
-                    managerTradingOwnerProfitDelta: allocation.managerProfitDeltaDzd,
-                    managerActualOwnerCapitalDelta: allocation.managerProfitDeltaDzd,
-                    globalNetProfitDelta: allocation.projectProfitDzd,
-                },
-                dashboardDaily: periodProfitDeltas(timestamp, 0, allocation.managerProfitDeltaDzd),
-                recentOperation: {
-                    operationId: `legacy:project.delivery-expense:${expenseRef.id}`,
-                    source: 'legacy',
-                    type: 'Frais du projet',
-                    effectiveAt: timestamp,
-                },
-            });
-            await commitLegacyWithReadModelDeltas({
-                userDocRef,
-                batch,
-                // An edit rewrites the rows; the read models (off on the live site) are rebuilt from them.
-                deltas: editedExpense ? [] : [readModelDelta],
-            });
-            setAlert(editedExpense ? '✅ Transaction mise à jour.' : '✅ Frais du projet enregistrés.');
-            setIsDeliveryExpenseModalOpen(false);
-            setEditingDeliveryExpense(null);
-        }
-        catch (e) {
-            console.error(e);
-            setAlert(saveErrorAlert(e, '❌ Erreur lors de l’enregistrement.'));
-        }
-        finally {
-            setIsSaving(false);
-        }
-    };
     const [txToDelete, setTxToDelete] = useState<Tx | TreasuryTx | null>(null);
-    // Transfer State
-    const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
-    const [transferAmount, setTransferAmount] = useState('');
-    const [transferFromClientId, setTransferFromClientId] = useState('');
-    const [transferToClientId, setTransferToClientId] = useState('');
-    const [transferNotes, setTransferNotes] = useState('');
-    const [transferDate, setTransferDate] = useState('');
-    const [transferTime, setTransferTime] = useState('');
-    const [editingTransferTx, setEditingTransferTx] = useState<ClientTransactionDzd | null>(null);
-    // Transfer Balance Logic
-    const getClientBalance = (clientId: string): number => {
-        return clientTransactionsDzd
-            .filter(tx => tx.clientId === clientId && tx.affectsBalance !== false)
-            .reduce((acc, tx) => acc + tx.montant, 0);
-    };
-    const transferFromBalance = useMemo(() => {
-        if (!transferFromClientId)
-            return 0;
-        return getClientBalance(transferFromClientId);
-    }, [transferFromClientId, clientTransactionsDzd]);
-    const transferToBalance = useMemo(() => {
-        if (!transferToClientId)
-            return 0;
-        return getClientBalance(transferToClientId);
-    }, [transferToClientId, clientTransactionsDzd]);
-    const findTransferCounterpart = (tx: ClientTransactionDzd) => {
-        if (tx.type !== 'Transfert Sortant' && tx.type !== 'Transfert Entrant')
-            return null;
-        const counterpartType = tx.type === 'Transfert Sortant' ? 'Transfert Entrant' : 'Transfert Sortant';
-        const counterpartAmount = -tx.montant;
-        const candidates = clientTransactionsDzd.filter((candidate) => candidate.id !== tx.id
-            && candidate.clientId !== tx.clientId
-            && candidate.type === counterpartType
-            && candidate.date === tx.date
-            && candidate.time === tx.time
-            && Math.abs(candidate.montant - counterpartAmount) <= 0.01
-            && Math.abs(candidate.timestamp - tx.timestamp) <= 1);
-        if (candidates.length === 0)
-            return null;
-        return [...candidates].sort((left, right) => Math.abs(left.timestamp - tx.timestamp) - Math.abs(right.timestamp - tx.timestamp))[0];
-    };
-    const resetTransferForm = () => {
-        setEditingTransferTx(null);
-        setTransferAmount('');
-        setTransferFromClientId('');
-        setTransferToClientId('');
-        setTransferNotes('');
-        setTransferDate('');
-        setTransferTime('');
-    };
-    const closeTransferModal = () => {
-        setIsTransferModalOpen(false);
-        resetTransferForm();
-    };
-    const openTransferModal = (txToEdit: ClientTransactionDzd | null = null) => {
-        if (!txToEdit) {
-            resetTransferForm();
-            setIsTransferModalOpen(true);
-            return;
-        }
-        const counterpart = findTransferCounterpart(txToEdit);
-        if (!counterpart) {
-            setAlert('⚠️ Impossible de retrouver le transfert lié.');
-            return;
-        }
-        const outgoingTx = txToEdit.type === 'Transfert Sortant' ? txToEdit : counterpart;
-        const incomingTx = outgoingTx.id === txToEdit.id ? counterpart : txToEdit;
-        setEditingTransferTx(outgoingTx);
-        setTransferFromClientId(outgoingTx.clientId);
-        setTransferToClientId(incomingTx.clientId);
-        setTransferAmount(Math.abs(outgoingTx.montant).toString());
-        setTransferNotes(outgoingTx.notes || incomingTx.notes || '');
-        // V13-7 (audit): the editor opens on the transfer's own date and time, not empty fields.
-        const [day, month, year] = String(outgoingTx.date || '').split('/');
-        setTransferDate(year && month && day ? `${year}-${month}-${day}` : '');
-        setTransferTime(String(outgoingTx.time || '').slice(0, 5));
-        setIsTransferModalOpen(true);
-    };
-    const handleSaveTransfer = async () => {
-        if (isSaving)
-            return;
-        const amt = parseAndEvaluate(transferAmount);
-        if (amt <= 0 || !transferFromClientId || !transferToClientId || transferFromClientId === transferToClientId) {
-            setAlert('⚠️ Paramètres de transfert invalides.');
-            return;
-        }
-        setIsSaving(true);
-        try {
-            const { date, time, timestamp } = now();
-            const batch = db.batch();
-            const note = transferNotes.trim();
-            const outgoingTransferRef = userDocRef.collection('dzd_client_txs').doc();
-            const incomingTransferRef = userDocRef.collection('dzd_client_txs').doc();
-            // Source (De) advances money -> Credit (+amt)
-            batch.set(outgoingTransferRef, {
-                clientId: transferFromClientId, timestamp, date, time, montant: amt,
-                type: 'Transfert Sortant', notes: note,
-                paymentMethod: 'Crédit'
-            });
-            // Destination (À) receives benefit -> Debit (-amt)
-            batch.set(incomingTransferRef, {
-                clientId: transferToClientId, timestamp: timestamp + 1, date, time, montant: -amt,
-                type: 'Transfert Entrant', notes: note,
-                paymentMethod: 'Crédit', linkedTxId: outgoingTransferRef.id
-            });
-            recordClientShadow({
-                operationId: `shadow:client-advance-transfer:${transferFromClientId}:${transferToClientId}:${timestamp}`,
-                actorUid: userDocRef.id,
-                effectiveAt: timestamp,
-                kind: 'client_advance_transfer',
-                fromClientId: transferFromClientId,
-                toClientId: transferToClientId,
-                amountDzd: amt,
-                fromPositionBefore: clientPositionFromLegacyRows(clientTransactionsDzd, transferFromClientId, timestamp),
-                toPositionBefore: clientPositionFromLegacyRows(clientTransactionsDzd, transferToClientId, timestamp),
-            }, { clientDeltas: { [transferFromClientId]: -amt, [transferToClientId]: amt }, clientAdvanceDzd: 0 });
-            const fromBefore = clientPositionFromLegacyRows(clientTransactionsDzd, transferFromClientId, timestamp).balanceDzd;
-            const toBefore = clientPositionFromLegacyRows(clientTransactionsDzd, transferToClientId, timestamp).balanceDzd;
-            const clientsDelta = combineClientPositionDeltas([
-                transitionClientBalanceDelta(fromBefore, fromBefore + amt),
-                transitionClientBalanceDelta(toBefore, toBefore - amt),
-            ]);
-            const readModelDelta = mustPrepareWriterReadModelDelta('clients.transfer', {
-                operationId: `legacy:clients.transfer:${outgoingTransferRef.id}`,
-                effectiveAt: timestamp,
-                payload: { type: 'client_transfer', fromClientId: transferFromClientId, toClientId: transferToClientId, amount: amt, outgoingId: outgoingTransferRef.id, incomingId: incomingTransferRef.id },
-                affectedSummaries: ['dashboard_summary', 'clients_summary', 'financial_summary'],
-                clients: clientsDelta,
-                recentOperation: {
-                    operationId: `legacy:clients.transfer:${outgoingTransferRef.id}`,
-                    source: 'legacy',
-                    type: 'Transfert client',
-                    effectiveAt: timestamp,
-                },
-            });
-            await commitLegacyWithReadModelDeltas({ userDocRef, batch, deltas: [readModelDelta] });
-            { const from = clientsDzd.find((c) => c.id === transferFromClientId); const to = clientsDzd.filter((c) => c.id === transferToClientId); if (from && offerSendToClient) offerSendToClient('✅ Transfert réussi.', from, to); else setAlert('✅ Transfert réussi.'); } // V25-2
-            setIsTransferModalOpen(false);
-            setTransferAmount('');
-            setTransferFromClientId('');
-            setTransferToClientId('');
-            setTransferNotes('');
-        }
-        catch (e) {
-            console.error(e);
-            setAlert(saveErrorAlert(e, '❌ Erreur lors du transfert.'));
-        }
-        finally {
-            setIsSaving(false);
-        }
-    };
-    const handleSaveTransferWithEditing = async () => {
-        if (isSaving)
-            return;
-        const amt = parseAndEvaluate(transferAmount);
-        if (amt <= 0 || !transferFromClientId || !transferToClientId || transferFromClientId === transferToClientId) {
-            setAlert('⚠️ Paramètres de transfert invalides.');
-            return;
-        }
-        if (!editingTransferTx) {
-            await handleSaveTransfer();
-            return;
-        }
-        setIsSaving(true);
-        try {
-            const counterpart = findTransferCounterpart(editingTransferTx);
-            if (!counterpart) {
-                setAlert('⚠️ Impossible de retrouver le transfert lié.');
-                return;
-            }
-            // Both rows move together: the date typed in the window (V13-6, it was shown but never saved), else the old one.
-            const stamp = transferStamp(transferDate, transferTime);
-            if (stamp && stamp.timestamp > Date.now()) {
-                setAlert('⚠️ La date ne peut pas être dans le futur.');
-                return;
-            }
-            // Unchanged date and time (as the editor now opens on them): the rows keep their exact moment.
-            const sameMoment = stamp && stamp.date === editingTransferTx.date && stamp.time === String(editingTransferTx.time || '').slice(0, 5);
-            const moved = stamp && !sameMoment && stamp.timestamp !== Number(editingTransferTx.timestamp)
-                ? { date: stamp.date, time: stamp.time, timestamp: stamp.timestamp } : null;
-            const batch = db.batch();
-            const note = transferNotes.trim();
-            batch.update(userDocRef.collection('dzd_client_txs').doc(editingTransferTx.id), {
-                clientId: transferFromClientId,
-                montant: amt,
-                type: 'Transfert Sortant',
-                notes: note,
-                paymentMethod: 'Crédit',
-                ...(moved ?? {})
-            });
-            batch.update(userDocRef.collection('dzd_client_txs').doc(counterpart.id), {
-                clientId: transferToClientId,
-                montant: -amt,
-                type: 'Transfert Entrant',
-                notes: note,
-                paymentMethod: 'Crédit',
-                linkedTxId: editingTransferTx.id,
-                ...(moved ? { ...moved, timestamp: moved.timestamp + 1 } : {})
-            });
-            await commitLegacyWithReadModelDeltas({ userDocRef, batch, deltas: [] });
-            { const from = clientsDzd.find((c) => c.id === transferFromClientId); const to = clientsDzd.filter((c) => c.id === transferToClientId); if (from && offerSendToClient) offerSendToClient('✅ Transfert mis à jour.', from, to); else setAlert('✅ Transfert mis à jour.'); } // V25-2
-            closeTransferModal();
-        }
-        catch (e) {
-            console.error(e);
-            setAlert(saveErrorAlert(e, '❌ Erreur lors du transfert.'));
-        }
-        finally {
-            setIsSaving(false);
-        }
-    };
+    const {
+        isTransferModalOpen, setIsTransferModalOpen, transferAmount, setTransferAmount, transferFromClientId, setTransferFromClientId,
+        transferToClientId, setTransferToClientId, transferNotes, setTransferNotes, transferDate, setTransferDate, transferTime,
+        setTransferTime, editingTransferTx, transferFromBalance, transferToBalance, closeTransferModal, openTransferModal,
+        handleSaveTransferWithEditing,
+    } = useClientTransfers({
+        clientTransactionsDzd, clientsDzd, isSaving, offerSendToClient, setAlert, setIsSaving, userDocRef,
+    });
     const handleConfirmDeleteTx = async () => {
         if (!txToDelete)
             return;

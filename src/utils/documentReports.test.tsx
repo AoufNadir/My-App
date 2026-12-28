@@ -12,7 +12,7 @@ import type { ClientDzd, ClientTransactionDzd, TreasuryTx, Tx } from '../types';
 import { buildExpensesReport, expensesPeriods, expensesReportFileName, type ExpensesPeriodKey } from './expensesReport';
 import { buildMonthlyReport, monthlyReportFileName } from './monthlyReport';
 import { computePamLedger } from './pamLedger';
-import { buildMonthlyPdfReport, buildPersonalExpensesPdfReport, buildTreasuryPdf } from './pdfReports';
+import { buildMonthlyPdfReport, buildPersonalExpensesPdfReport, buildTreasuryPdf } from '../testReference/pdfReports';
 import { buildTreasuryReport, treasuryReportFileName } from './treasuryReport';
 
 // V3-6 moves the monthly report, the personal-expenses report and the treasury report to the

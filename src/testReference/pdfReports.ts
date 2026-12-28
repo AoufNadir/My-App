@@ -1,8 +1,9 @@
+// The old printed reports. The app no longer uses them: the tests compare the new reports' figures with them (V29-4: moved here from src/utils).
 import type { ClientDzd, ClientTransactionDzd, Investor, InvestorTransaction, Tx, TreasuryTx } from '../types';
-import type { PamLedgerResult } from './pamLedger';
-import { calculateManagerOwnerCapital, isPersonalExpenseCapitalWithdrawal } from './managerCapital';
-import { buildClientStatementTransactions } from './clientStatementTransactions';
-import { getClientOperationLabel, getClientTransferDetails, getManualClientNote, getPortfolioOperationLabel } from './transactionTerminology';
+import type { PamLedgerResult } from '../utils/pamLedger';
+import { calculateManagerOwnerCapital, isPersonalExpenseCapitalWithdrawal } from '../utils/managerCapital';
+import { buildClientStatementTransactions } from '../utils/clientStatementTransactions';
+import { getClientOperationLabel, getClientTransferDetails, getManualClientNote, getPortfolioOperationLabel } from '../utils/transactionTerminology';
 type PortfolioSnapshot = {
     usdt: {
         available: number;

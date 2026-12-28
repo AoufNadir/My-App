@@ -43,7 +43,6 @@ export default defineConfig(({ mode }) => {
         output: {
           manualChunks: (id) => {
             if (!id.includes('node_modules')) {
-              if (id.includes('/utils/pdfReports')) return 'pdfReports';
               if (id.includes('/utils/pamLedger')) return 'pamLedger';
               return undefined;
             }

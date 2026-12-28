@@ -52,7 +52,8 @@ for (const [message, expected] of [
 const handlers = readFileSync(new URL('../hooks/useTransactionHandlers.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 assert.match(handlers, /secondPress\.check\(buyWarning/);
 assert.match(handlers, /secondPress\.check\(sellWarning/);
-assert.match(handlers, /secondPress\.check\(expenseWarn/);
+const expenses = readFileSync(new URL('../hooks/useProjectExpenses.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+assert.match(expenses, /secondPress\.check\(expenseWarn/);
 const investors = readFileSync(new URL('../hooks/useInvestorHandlers.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 assert.match(investors, /secondPress\.check\(personalWarn/);
 

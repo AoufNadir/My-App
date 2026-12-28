@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { computePamLedger } from './pamLedger';
-import { buildInvestorPdfReport } from './pdfReports';
+import { buildInvestorPdfReport } from '../testReference/pdfReports';
 import { deriveInvestorEconomics } from '../hooks/useInvestorEconomics';
 import type { Investor, InvestorTransaction, Tx } from '../types';
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-import { buildClientPdfReport } from './pdfReports';
+import { buildClientPdfReport } from '../testReference/pdfReports';
 import type { ClientDzd, ClientTransactionDzd, Tx } from '../types';
 
 function timestamp(day: number, hour = 12, minute = 0, second = 0, millisecond = 0): number {

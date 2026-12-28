@@ -33,7 +33,7 @@ assert.equal(new Set(TRADE_CURRENCY_CODES).size, TRADE_CURRENCY_CODES.length, 'n
 // No new code may name RMB by hand: the files below keep it only for compatibility (old props, RMB's own words).
 const ALLOWED = new Set([
     'src/MainApp.tsx', 'src/components/main/MainTransactionDialog.tsx', 'src/components/main/RmbTradeDialog.tsx',
-    'src/components/transactions/NewTransactionMenuDialog.tsx', 'src/contexts/CurrencyVisibilityContext.tsx', 'src/currency/tradeCurrencies.ts',
+    'src/components/transactions/NewTransactionMenuDialog.tsx', 'src/contexts/CurrencyVisibilityContext.tsx', 'src/currency/tradeCurrencies.ts', 'src/hooks/useExtraCurrencyTrades.ts',
     'src/pages/DashboardPage.tsx', 'src/pages/PortfolioPage.tsx', 'src/utils/digitalServiceAccounting.ts', 'src/utils/inventoryCheck.ts', 'src/utils/rmbTrade.ts',
 ]);
 const files: string[] = [];
