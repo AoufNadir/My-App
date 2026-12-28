@@ -2230,7 +2230,7 @@ export default function MainApp({ user }: {
                         <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-warning"/>
                         <span>{t('common.syncLine')}</span>
                     </div>)}
-                <MainContentArea onOpenInvestors={() => { setSelectedInvestorId(null); setView('investors'); }} {...mainContentProps}/>
+                <MainContentArea onOpenInvestors={() => { setSelectedInvestorId(null); setView('investors'); window.scrollTo(0, 0); }} {...mainContentProps}/>
 
                 <AppBottomNav view={view} onSelect={navigateToView} labels={navLabels} onNewOperation={isFinancialDataReady ? openNewOperationMenu : undefined} onOpenSettings={openSettingsModal} onSignOut={handleSignOut} overdueCount={dashboardPageProps.overdueDebtClientCount}/>
 
