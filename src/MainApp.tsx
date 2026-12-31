@@ -1216,10 +1216,16 @@ export default function MainApp({ user }: {
         const custom = isCustomCashAccount(row.account) ? row.account : null; // V15-2c: another dinar account
         const dzd = row.account === 'caisse' || row.account === 'baridi' || Boolean(custom);
         const amount = dzd ? String(Math.round(Math.abs(row.gap))) : Math.abs(row.gap).toFixed(2);
-        if (fix === 'personal_expense') {
+        if (fix === 'personal_expense' || fix === 'investigate') {
             openPersonalWithdrawalModal();
             setPersonalWithdrawalMethod(row.account === 'caisse' ? 'Caisse' : row.account === 'baridi' ? 'BaridiMob' : custom ? custom as never : row.account.toUpperCase() as TradeCurrencyCode);
             setPersonalWithdrawalAmount(amount);
+            // V30-4: a large shortfall not found yet is kept pending: an advance to settle, for the exact gap. The button said so.
+            if (fix === 'investigate') {
+                setPersonalWithdrawalMode('advance');
+                setPersonalWithdrawalAmount(String(Math.round(Math.abs(row.gap) * 100) / 100));
+                setPersonalWithdrawalNote(String(t('inventory.pendingNote')).replace('{date}', now().date));
+            }
             return;
         }
         if (fix === 'forgotten_entry') {

@@ -71,6 +71,13 @@ for (const lang of ['fr', 'ar'] as const) {
         const big = render(lang, { defaultOpen: true, initialDraft: { caisse: '470000' } });
         assert.ok(text(big).includes(fr ? 'Écart important' : 'فرق كبير'), `${lang}: a large shortfall is looked into first`);
         assert.equal(count(big, fr ? '>Pas trouvé : dépense personnelle</button>' : '>لم أجده: مصروف شخصي</button>'), 0, `${lang}: no expense button for a large gap`);
+        // V30-4: not found yet: the large gap can be kept pending; a small one and a surplus do not offer it.
+        const pending = fr ? '>Pas encore trouvé : mettre en attente</button>' : '>لم أجده بعد: سجّله معلّقاً</button>';
+        assert.equal(count(big, pending), 1, `${lang}: a large gap can be kept pending`);
+        assert.equal(count(html, pending), 0, `${lang}: only for a large shortfall`);
+        assert.match(render(lang, { defaultOpen: true, ready: false, initialDraft: { caisse: '470000' } }), /<button[^>]*\sdisabled=""[^>]*>(Pas encore trouvé|لم أجده بعد)/, `${lang}: off while syncing`);
+        // The readable amount under a big number has its own line: the books line goes lower (they overlapped on a phone).
+        assert.match(big, /<p class="mt-5 [^"]*"><span>[^<]*482/, `${lang}: the hint leaves room for the readable amount`);
         assert.doesNotMatch(html, /<button[^>]*\sdisabled=""[^>]*>[^<]*(Enregistrer l’inventaire|احفظ الجرد)/, `${lang}: save is on`);
     }
 

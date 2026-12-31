@@ -226,6 +226,10 @@ export function InventorySection({ expected, checks, corrections, ready, onSave,
                     })()}
                     </div>)}
                   {row && inventoryFixFor(row) === 'investigate' && (<p role="status" className="mt-1 rounded-button bg-financial-loss-bg px-3 py-2 text-xs font-semibold text-financial-loss">{t('inventory.bigGap')}</p>)}
+                  {row && inventoryFixFor(row) === 'investigate' && (<>
+                      <Button type="button" size="sm" variant="outline" className="mt-2 w-full" disabled={!ready} onClick={() => correct(row)}>{t('inventory.fixPending')}</Button>
+                      <p className="mt-1 text-xs text-neutral-500">{t('inventory.pendingHint')}</p>
+                    </>)}
                   {row && inventoryFixFor(row) === 'personal_expense' && (<p className="mt-1 text-xs text-neutral-500">{t('inventory.lookFirst')}</p>)}
                 </div>
               </Fragment>);

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Label } from './Label';
-import { NumberInput } from './NumberInput';
+import { NumberInput, numberEcho } from './NumberInput';
 import type { MoneyCurrency } from '../../pages/shared/pageFormat';
 import { useLanguage } from '../../contexts/LanguageContext';
 type Props = {
@@ -27,7 +27,9 @@ type Props = {
  * inline error messages, and an optional MAX button.
  */
 export function MoneyField({ label, value, onChange, currency, hint, error, placeholder = '0.00', onMax, maxLabel, maxDisabled = false, className = '', autoFocus, onBlur, readOnly = false }: Props) {
-    const { t } = useLanguage();
+    const { t, lang } = useLanguage();
+    // V30-4: the readable amount sits right under the field; the hint goes one line lower instead of under it.
+    const below = (hint || error) && numberEcho(value, lang) ? 'mt-5' : 'mt-1';
     const subtleText = 'text-neutral-500';
     const fullLabel = currency ? `${label} (${currency})` : label;
     const hasError = Boolean(error);
@@ -41,6 +43,6 @@ export function MoneyField({ label, value, onChange, currency, hint, error, plac
                         {maxLabel ?? t('common.max')}
                     </button>)}
             </div>
-            {error ? (<p className="mt-1 text-xs font-medium text-danger">{error}</p>) : hint ? (<p className={`mt-1 text-xs ${subtleText}`}>{hint}</p>) : null}
+            {error ? (<p className={`${below} text-xs font-medium text-danger`}>{error}</p>) : hint ? (<p className={`${below} text-xs ${subtleText}`}>{hint}</p>) : null}
         </div>);
 }

@@ -306,7 +306,8 @@ export function correctionEntryFor(row: Pick<InventoryRow, 'account' | 'counted'
  * V12-11: what the « fix » of an inventory gap does, so no movement is recorded without someone behind it.
  * - Less than the books, small (up to 5 000 DZD, or 20 USDT/EUR): after looking, « not found » records it as a personal
  *   expense (often a small daily spending that was not typed).
- * - Less than the books, larger: no button; look first (the investigator below, the operations of the period).
+ * - Less than the books, larger: look first (the investigator below, the operations of the period). V30-4: not found yet, it
+ *   can be kept pending: a personal advance to settle, which corrects the wallet and leaves the profit alone until settled.
  * - More than the books: an operation was forgotten (a client paid, a purchase): the window that records it opens.
  */
 export const SMALL_GAP_LIMIT = { dzd: 5_000, unit: 20 } as const;
